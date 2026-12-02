@@ -1533,8 +1533,13 @@ function loadThumbnail(urlRef, targetId) {
 
 let parsedImportData = [];
 let questionImportHasErrors = false;
+let questionImportProgress = null;
+let questionImportRunning = false;
+let questionImportFileRequest = 0;
 
 function openImportSoalModal() {
+  if (questionImportRunning) return;
+  questionImportFileRequest++;
   const fileInput = document.getElementById('import-file-input');
   if (fileInput) fileInput.value = '';
   document.getElementById('import-soal-preview').classList.add('hidden');
@@ -1542,6 +1547,7 @@ function openImportSoalModal() {
   document.getElementById('preview-filename').innerText = '';
   parsedImportData = [];
   questionImportHasErrors = false;
+  resetQuestionImportProgress();
   
   
   const dropzone = document.getElementById('import-dropzone');
@@ -1560,7 +1566,15 @@ function openImportSoalModal() {
 }
 
 function closeImportSoalModal() {
+  if (questionImportRunning) return;
+  questionImportFileRequest++;
   document.getElementById('modal-import-soal').classList.add('hidden');
+}
+
+function resetQuestionImportProgress() {
+  questionImportProgress = null;
+  document.getElementById('import-soal-status').classList.add('hidden');
+  document.getElementById('btn-import-soal').textContent = 'Import Sekarang';
 }
 
 const QUESTION_EXCEL_HEADERS = [
@@ -2044,6 +2058,7 @@ function handleFileDrop(e) {
   e.stopPropagation();
   e.preventDefault();
   document.getElementById('import-dropzone').style.backgroundColor = '#F9FAFB';
+  if (questionImportRunning) return;
   
   const files = e.dataTransfer.files;
   if (files && files.length > 0) {
@@ -2053,8 +2068,11 @@ function handleFileDrop(e) {
 }
 
 function handleImportFileSelected(event) {
+  if (questionImportRunning) return;
   const file = event.target.files && event.target.files[0];
   if (!file) return;
+  const request = ++questionImportFileRequest;
+  resetQuestionImportProgress();
   parsedImportData = [];
   questionImportHasErrors = true;
   document.getElementById('btn-import-soal').disabled = true;
@@ -2073,6 +2091,7 @@ function handleImportFileSelected(event) {
     }
     const reader = new FileReader();
     reader.onload = function(loadEvent) {
+      if (request !== questionImportFileRequest) return;
       try {
         const workbook = XLSX.read(loadEvent.target.result, { type: 'array', cellText: true, cellDates: false });
         parseImportedXlsxWorkbook(workbook);
@@ -2082,7 +2101,7 @@ function handleImportFileSelected(event) {
       }
     };
     reader.onerror = function() {
-      showToast('Gagal membaca file Excel.', 'error');
+      if (request === questionImportFileRequest) showToast('Gagal membaca file Excel.', 'error');
     };
     reader.readAsArrayBuffer(file);
     return;
@@ -2091,10 +2110,10 @@ function handleImportFileSelected(event) {
   if (/\.csv$/i.test(file.name) || file.type === 'text/csv' || file.type === 'application/vnd.ms-excel') {
     const reader = new FileReader();
     reader.onload = function(loadEvent) {
-      parseImportedCsvText(loadEvent.target.result);
+      if (request === questionImportFileRequest) parseImportedCsvText(loadEvent.target.result);
     };
     reader.onerror = function() {
-      showToast('Gagal membaca file CSV.', 'error');
+      if (request === questionImportFileRequest) showToast('Gagal membaca file CSV.', 'error');
     };
     reader.readAsText(file);
     return;
@@ -2276,35 +2295,62 @@ function parseImportedCsvText(text) {
 }
 
 async function processImportFromFile() {
+  if (questionImportRunning) return;
   if (parsedImportData.length === 0 || questionImportHasErrors) {
     showToast('Perbaiki kesalahan pada file sebelum melakukan import.', 'error');
     return;
   }
 
   const btn = document.getElementById('btn-import-soal');
-  const originalText = btn.innerHTML;
+  const closeButton = document.getElementById('btn-close-import-soal');
+  const fileInput = document.getElementById('import-file-input');
+  const status = document.getElementById('import-soal-status');
+  const total = parsedImportData.length;
+  const batchSize = 50;
+  const token = AppStore.user.data.token;
+  const progress = questionImportProgress || { imported: 0, batchId: null };
+  questionImportProgress = progress;
+  questionImportRunning = true;
   btn.disabled = true;
+  closeButton.disabled = true;
+  fileInput.disabled = true;
+  status.classList.remove('hidden');
   btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
+  status.textContent = 'Menyimpan soal: ' + progress.imported + ' dari ' + total + '.';
 
-  let imported = 0;
   try {
-    for (let start = 0; start < parsedImportData.length; start += 50) {
-      const chunk = parsedImportData.slice(start, start + 50);
-      const result = await api.call('executeAdminAction', AppStore.user.data.token, 'importSoal', { dataArray: chunk });
-      if (!result || !result.success) {
-        throw new Error((result && result.message) || 'Server menolak data soal.');
+    while (progress.imported < total) {
+      const start = progress.imported;
+      const chunk = parsedImportData.slice(start, start + batchSize);
+      if (!progress.batchId) progress.batchId = crypto.randomUUID();
+      const result = await api.call('executeAdminAction', token, 'importSoal', {
+        dataArray: chunk,
+        batchId: progress.batchId,
+        rowOffset: start
+      }, { silent: true });
+      if (!result || !result.success || result.count !== chunk.length) {
+        throw new Error((result && result.message) || 'Server belum mengonfirmasi penyimpanan soal.');
       }
-      imported += Number(result.count || 0);
+      progress.imported += chunk.length;
+      progress.batchId = null;
+      status.textContent = 'Menyimpan soal: ' + progress.imported + ' dari ' + total + '.';
     }
-    showToast(imported + ' soal berhasil diimport dan disimpan ke Bank Soal.', 'success');
-    closeImportSoalModal();
-    loadBankSoal();
+    showToast(total + ' soal berhasil diimport dan disimpan ke Bank Soal.', 'success');
   } catch (error) {
     console.error('Import soal gagal:', error);
-    showToast('Import berhenti. ' + error.message + ' Soal yang sudah berhasil diproses: ' + imported + '.', 'error');
+    status.textContent = 'Impor terhenti. ' + (error.message || 'Terjadi kesalahan sistem.') +
+      ' Terkonfirmasi tersimpan ' + progress.imported + ' dari ' + total + ' soal.';
+    showToast(status.textContent, 'error');
   } finally {
+    questionImportRunning = false;
     btn.disabled = false;
-    btn.innerHTML = originalText;
+    closeButton.disabled = false;
+    fileInput.disabled = false;
+    btn.textContent = progress.imported === total ? 'Import Sekarang' : 'Lanjutkan Impor';
+  }
+  if (progress.imported === total) {
+    closeImportSoalModal();
+    loadBankSoal();
   }
 }
 

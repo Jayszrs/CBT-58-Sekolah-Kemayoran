@@ -47,7 +47,7 @@ function executeAdminAction(password, actionName, args) {
       result = importSiswa_(args.dataArray);
       break;
     case 'importSoal':
-      result = importSoal_(args.dataArray);
+      result = importSoal_(args.dataArray, args.batchId, args.rowOffset);
       break;
     case 'exportSoal':
       result = getAllSoalForExport_();

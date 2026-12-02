@@ -576,11 +576,15 @@ function validateImportedQuestion_(question) {
   return { success: true };
 }
 
-function importSoal_(dataArray) {
+function importSoal_(dataArray, batchId, rowOffset) {
   if (!Array.isArray(dataArray) || dataArray.length === 0) {
     return { success: false, message: 'Data soal kosong.' };
   }
 
+  const offset = Number.isSafeInteger(rowOffset) && rowOffset >= 0 ? rowOffset : 0;
+  const importPrefix = typeof batchId === 'string' && /^[a-f0-9-]{36}$/.test(batchId)
+    ? 'SOAL_IMPOR_' + batchId + '_' : '';
+  const success = { success: true, count: dataArray.length, message: dataArray.length + ' soal berhasil diimpor.' };
   const normalizedQuestions = [];
   const databaseForValidation = getOrCreateSpreadsheet_();
   const mapelSheet = databaseForValidation.getSheetByName('Daftar_Mapel');
@@ -609,24 +613,24 @@ function importSoal_(dataArray) {
     };
 
     if (!Number.isFinite(question.bobot) || question.bobot < 1) {
-      return { success: false, message: 'Baris import ke-' + (i + 1) + ': bobot minimal 1.' };
+      return { success: false, message: 'Baris import ke-' + (offset + i + 1) + ': bobot minimal 1.' };
     }
     if (question.mapel && registeredMapel.length && registeredMapel.indexOf(question.mapel) === -1) {
       return {
         success: false,
-        message: 'Baris import ke-' + (i + 1) + ': mata pelajaran "' + question.mapel + '" belum terdaftar. Samakan dengan menu Mata Pelajaran.'
+        message: 'Baris import ke-' + (offset + i + 1) + ': mata pelajaran "' + question.mapel + '" belum terdaftar. Samakan dengan menu Mata Pelajaran.'
       };
     }
 
     try {
       normalizeImportedQuestionImages_(question);
     } catch (imageError) {
-      return { success: false, message: 'Baris import ke-' + (i + 1) + ': ' + imageError.message };
+      return { success: false, message: 'Baris import ke-' + (offset + i + 1) + ': ' + imageError.message };
     }
 
     const validation = validateImportedQuestion_(question);
     if (!validation.success) {
-      return { success: false, message: 'Baris import ke-' + (i + 1) + ': ' + validation.message };
+      return { success: false, message: 'Baris import ke-' + (offset + i + 1) + ': ' + validation.message };
     }
     normalizedQuestions.push(question);
   }
@@ -638,7 +642,7 @@ function importSoal_(dataArray) {
       try {
         copyQuestionImagesIntoMediaFolder_(question, copiedIdMap, createdMediaCopyIds);
       } catch (copyError) {
-        throw new Error('Baris import ke-' + (index + 1) + ': ' + copyError.message);
+        throw new Error('Baris import ke-' + (offset + index + 1) + ': ' + copyError.message);
       }
     });
   } catch (copyError) {
@@ -651,9 +655,18 @@ function importSoal_(dataArray) {
     lock.waitLock(25000);
 
     const sheet = ensureBankSoalExtraColumns_();
+    const lastRow = sheet.getLastRow();
+    // Use the first stored ID to recognize a batch whose response was lost.
+    if (importPrefix && lastRow > 1 && sheet.getRange(2, 1, lastRow - 1, 1)
+        .createTextFinder(importPrefix + '0').matchEntireCell(true).findNext()) {
+      rollbackImportedMediaCopies_(createdMediaCopyIds);
+      return success;
+    }
+
     const timestamp = new Date().getTime();
     const mapped = normalizedQuestions.map(function(question, index) {
-      const idSoal = 'SOAL_' + timestamp + '_' + Utilities.getUuid().replace(/-/g, '').slice(0, 8) + '_' + index;
+      const idSoal = importPrefix ? importPrefix + index
+        : 'SOAL_' + timestamp + '_' + Utilities.getUuid().replace(/-/g, '').slice(0, 8) + '_' + index;
       return [
         idSoal,
         question.tipe,
@@ -669,16 +682,11 @@ function importSoal_(dataArray) {
       ];
     });
 
-    const firstRow = sheet.getLastRow() + 1;
-    sheet.getRange(firstRow, 1, mapped.length, 11).setValues(mapped);
-    CacheService.getScriptCache().remove('BANK_SOAL_DATA_V2');
-    clearQuestionImageAllowlistCache_();
-
-    return {
-      success: true,
-      count: mapped.length,
-      message: mapped.length + ' soal berhasil diimpor.'
-    };
+    const maxRows = sheet.getMaxRows();
+    const extraRows = lastRow + mapped.length - maxRows;
+    if (extraRows > 0) sheet.insertRowsAfter(maxRows, extraRows);
+    sheet.getRange(lastRow + 1, 1, mapped.length, 11).setValues(mapped);
+    SpreadsheetApp.flush();
   } catch (error) {
     rollbackImportedMediaCopies_(createdMediaCopyIds);
     console.error('Import soal gagal: ' + error.message);
@@ -686,5 +694,13 @@ function importSoal_(dataArray) {
   } finally {
     lock.releaseLock();
   }
+
+  try {
+    CacheService.getScriptCache().remove('BANK_SOAL_DATA_V2');
+    clearQuestionImageAllowlistCache_();
+  } catch (error) {
+    console.warn('Gagal memperbarui cache setelah import soal: ' + error.message);
+  }
+  return success;
 }
 

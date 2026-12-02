@@ -300,7 +300,7 @@
       <div id="import-dropzone" style="border: 2px dashed #D1D5DB; border-radius: 8px; padding: 2rem; text-align: center; cursor: pointer; transition: all 0.2s ease; background-color: #F9FAFB;" onclick="document.getElementById('import-file-input').click()">
         <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: #9CA3AF; margin-bottom: 1rem;"></i>
         <p style="margin: 0 0 0.5rem 0; font-weight: 500; color: #374151;">Seret file Excel (.xlsx) ke sini atau klik untuk memilih file</p>
-        <p style="margin: 0; font-size: 0.85rem; color: #6B7280;">Maksimal 10 MB</p>
+        <p style="margin: 0; font-size: 0.85rem; color: #6B7280;">Maksimal 10 MB per file, tanpa batas jumlah soal di aplikasi</p>
         <input type="file" id="import-file-input" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" style="display: none;" onchange="handleImportFileSelected(event)">
       </div>
       
@@ -335,10 +335,11 @@
           </table>
         </div>
       </div>
+      <p id="import-soal-status" class="hidden mt-4" role="status" style="margin-bottom: 0;"></p>
     </div>
     
     <div class="soal-modal-footer">
-      <button type="button" class="btn btn-outline" onclick="closeImportSoalModal()">Batal</button>
+      <button type="button" class="btn btn-outline" id="btn-close-import-soal" onclick="closeImportSoalModal()">Batal</button>
       <button type="button" class="btn btn-primary" id="btn-import-soal" onclick="processImportFromFile()" disabled>Import Sekarang</button>
     </div>
   </div>
