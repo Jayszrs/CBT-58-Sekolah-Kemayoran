@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CBT-GAS</title>
+  
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="preconnect" href="https://cdn.datatables.net">
+  <link rel="preconnect" href="https://cdn.quilljs.com">
+  <link rel="preconnect" href="https://code.jquery.com">
+
+  
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://cdn.datatables.net">
+
+  
+  <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" media="print" onload="this.media='all'">
+  <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+  
+  
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <script>
+    const APP_GLOBAL_CONFIG = <?!= JSON.stringify(getAppConfig_()) ?>;
+    const INITIAL_URL_PARAMS = <?!= JSON.stringify(urlParams) ?>;
+    const INITIAL_CENTRAL_LOGIN = <?!= JSON.stringify(centralLogin) ?>;
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js" defer></script>
+
+  <?!= include_('Stylesheet'); ?>
+  <?!= include_('SchoolTheme'); ?>
+</head>
+<body>
+  
+  <div id="global-loading" class="hidden">
+    <div class="loader-container">
+      <div class="spinner"></div>
+      <p>Memproses...</p>
+    </div>
+  </div>
+  
+  
+  <div id="toast-container"></div>
+
+  
+  <div id="global-confirm-modal" class="modal-overlay hidden" style="z-index: 9999;">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 id="confirm-modal-title" style="color:var(--danger)">Konfirmasi</h3>
+        <button class="modal-close" onclick="closeConfirmModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-msg" style="margin-bottom: 0;">Apakah Anda yakin?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeConfirmModal()">Batal</button>
+        <button class="btn btn-danger" id="btn-confirm-action" onclick="executeConfirmAction()">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="admin-password-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Ubah Password Admin</h3>
+        <button class="modal-close" onclick="closeAdminPasswordModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group mb-4">
+          <label>Password Lama</label>
+          <div class="password-wrapper">
+            <input type="password" id="global-old-admin-password" class="form-control" placeholder="Masukkan password lama">
+            <i class="fas fa-eye toggle-password" onclick="togglePasswordVisibility(this)"></i>
+          </div>
+          <small>Pemilik Google boleh mengosongkan password lama saat membuat password admin pertama kali.</small>
+        </div>
+        <div class="form-group mb-4">
+          <label>Password Baru</label>
+          <div class="password-wrapper">
+            <input type="password" id="global-new-admin-password" class="form-control" placeholder="Minimal 14 karakter" minlength="14">
+            <i class="fas fa-eye toggle-password" onclick="togglePasswordVisibility(this)"></i>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeAdminPasswordModal()">Batal</button>
+        <button class="btn btn-primary" onclick="submitGlobalAdminPassword(this)"><i class="fas fa-save"></i> Simpan Password</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="app"></div>
+
+  
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  
+  
+  <div id="templates" style="display:none;">
+    <template id="tmpl-admin-sidebar"><?!= include_('AdminSidebar'); ?></template>
+    <template id="tmpl-student-login"><?!= include_('StudentLogin'); ?></template>
+    <template id="tmpl-student-exam"><?!= include_('StudentExam'); ?></template>
+    <template id="tmpl-admin-login"><?!= include_('AdminLogin'); ?></template>
+    <template id="tmpl-admin-dashboard"><?!= include_('AdminDashboard'); ?></template>
+    <template id="tmpl-admin-kelas"><?!= include_('AdminKelas'); ?></template>
+    <template id="tmpl-admin-mapel"><?!= include_('AdminMapel'); ?></template>
+    <template id="tmpl-admin-soal"><?!= include_('AdminSoal'); ?></template>
+    <template id="tmpl-admin-siswa"><?!= include_('AdminSiswa'); ?></template>
+    <template id="tmpl-admin-ujian"><?!= include_('AdminUjian'); ?></template>
+    <template id="tmpl-admin-nilai"><?!= include_('AdminNilai'); ?></template>
+    <?!= include_('BenarSalah'); ?>
+    <?!= include_('AdminPrint'); ?>
+  </div>
+
+  <?!= include_('JavaScript'); ?>
+  
+  
+  <?!= include_('StudentLoginJs'); ?>
+  <?!= include_('AdminLoginJs'); ?>
+  <?!= include_('AdminDashboardJs'); ?>
+  <?!= include_('AdminKelasJs'); ?>
+  <?!= include_('AdminMapelJs'); ?>
+  <?!= include_('StudentExamJs'); ?>
+  <?!= include_('AdminSoalJs'); ?>
+  <?!= include_('AdminSiswaJs'); ?>
+  <?!= include_('AdminUjianJs'); ?>
+  <?!= include_('AdminNilaiJs'); ?>
+  <?!= include_('AdminPrintJs'); ?>
+  <?!= include_('AdminSidebarJs'); ?>
+</body>
+</html>

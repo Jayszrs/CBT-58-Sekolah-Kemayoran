@@ -1,6 +1,8 @@
-# CBT 58 Sekolah
+# CBT 60 Sekolah
 
-Konfigurasi sekolah mengikuti spreadsheet monitoring yang diberikan pengguna. Pembagian saat ini adalah **maksimal 5 sekolah per akun**: 12 akun operasional (11 x 5 + 1 x 3) dan satu admin pusat terpisah.
+Konfigurasi sekolah mengikuti spreadsheet monitoring. Pembagian saat ini adalah **5 sekolah per akun** untuk 12 akun operasional, dengan satu peran admin pusat terpisah.
+
+SCH-059 (SD GANDHI MEMORIAL INTERCONTINENTAL SCHOOL) dan SCH-060 (SD MUHAMMADIYAH 49) memakai `cbt-grup-12` dengan namespace Firebase masing-masing. Kedua Web App bisa dibuka tanpa login Google. Login admin, tiket superadmin, login siswa, autosave, submit, dan koreksi lulus. Nilai 100 cocok di Sheets dan Firebase, dan data aktif QA sudah dibersihkan. Setiap sekolah memiliki 20 soal contoh. Folder Drive dan spreadsheet data dapat diedit melalui tautan untuk seluruh 60 sekolah. Rute baru portal Sites menunggu publikasi. Status terbaru tercatat di [spreadsheet monitoring](https://docs.google.com/spreadsheets/d/1ctiUbPqLGSxsRsM79SPRIrwucJ9aTeR0wM9UrjR92Ns/edit) dan [laporan QA per sekolah](reports/per-school-functional-qa.json).
 
 ## Sumber dan konfigurasi
 
@@ -9,10 +11,10 @@ Panel super admin publik: https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.
 Soal contoh berada pada mapel **Contoh Latihan SD** dan paket **Contoh 20 Soal SD â€” Latihan** (20 PG campuran Matematika, Bahasa Indonesia, dan IPA). Pilih paket tersebut di Pengaturan Ujian bila ingin memakainya. Penambahan contoh tidak mengaktifkan ujian dan tidak menimpa bank soal sekolah. Laporan aktual penambahan dan QA per sekolah ada di `reports/sample-question-seeding.json` dan `reports/per-school-functional-qa.json`.
 
 - `config/spreadsheet-source.json`: snapshot nama sekolah, palet, tautan yang sudah ada, dan email dari LIST AKUN. Tidak menyimpan password akun Google.
-- `config/schools.json` dan `schools.csv`: konfigurasi 58 sekolah beserta ID dan URL aktual.
-- `config/accounts.json` dan `accounts.csv`: 12 akun operasional dengan email sesuai LIST AKUN. Pemilik admin pusat ditetapkan pengguna menjadi **dimazunj14@gmail.com**; panel aktif dengan akses Kelola pada 18 sekolah.
+- `config/schools.json` dan `schools.csv`: konfigurasi 60 sekolah beserta ID dan URL aktual.
+- `config/accounts.json` dan `accounts.csv`: 12 akun operasional dengan email sesuai LIST AKUN. Pemilik admin pusat adalah **dimazunj14@gmail.com**.
 - Kode pada spreadsheet berbentuk `SCH-001`; ID internal dan namespace Firebase tetap `SCH001` agar resource lama tidak berpindah.
-- `backend/` dan `frontend/`: sumber bersama. `scripts/build.mjs` menghasilkan paket datar `dist/SCH001` sampai `dist/SCH058` dan memperbarui seed inventaris admin pusat.
+- `backend/` dan `frontend/`: sumber bersama. `scripts/build.mjs` menghasilkan paket datar `dist/SCH001` sampai `dist/SCH060` dan memperbarui seed inventaris admin pusat.
 
 ## Pilot AKUN-01
 
@@ -29,6 +31,8 @@ Kelima sekolah memiliki spreadsheet, folder media, Apps Script, serta deployment
 URL aktual ada di `config/schools.json`, tab MASTER SEKOLAH dan DEPLOY & URL. `reports/pilot-verification.json` merekam pemeriksaan identitas, palet, kepemilikan resource, dan deployment dari API Google.
 
 ## Membuka aplikasi
+
+Tautan di tab **LINK SEKOLAH** pada [spreadsheet monitoring](https://docs.google.com/spreadsheets/d/1ctiUbPqLGSxsRsM79SPRIrwucJ9aTeR0wM9UrjR92Ns/edit#gid=100008) dan [daftar 60 sekolah](docs/LINK-58-SEKOLAH.html) memakai jalur Apps Script `/a/~/macros/` untuk browser dengan beberapa akun Google. Hasil pemeriksaan HTTP ada di [laporan Web App](reports/public-webapps.json).
 
 1. Buka URL Web App sekolah. Halaman siswa tersedia tanpa login Google.
 2. Pemilik menyelesaikan otorisasi Google aplikasi, termasuk izin Firebase dan email, sebelum operasional. Siswa tidak memberi izin Google.
@@ -70,7 +74,7 @@ Pilih `dimazunj1@gmail.com` pada kedua login untuk contoh AKUN-02. Gunakan email
 
 `sync-school-config.mjs` membaca snapshot lokal, bukan mengambil perubahan live secara otomatis. Perbarui snapshot dari spreadsheet sebelum menyinkronkan perubahan nama/email/palet berikutnya. Jangan mengganti email kosong dengan email rekaan.
 
-## Verifikasi dan batas saat ini
+## Verifikasi 58 sekolah awal
 
 - 58 sekolah dan pembagian 5 sekolah/akun telah divalidasi.
 - Seluruh 58 deployment publik, versi sumber, nama, palet, URL dan pemilik resource telah diverifikasi lewat API. Rincian ada dalam laporan per akun dan spreadsheet monitoring.

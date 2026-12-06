@@ -828,6 +828,34 @@
       "webapp_url": "",
       "drive_folder_id": "",
       "drive_folder_url": ""
+    },
+    {
+      "source_row": 60,
+      "school_code": "SCH-059",
+      "school_name": "SD GANDHI MEMORIAL INTERCONTINENTAL SCHOOL",
+      "theme_primary": "#305C9A",
+      "theme_accent": "#E39831",
+      "theme_background": "#EDF2F8",
+      "spreadsheet_id": "",
+      "spreadsheet_url": "",
+      "script_id": "",
+      "webapp_url": "",
+      "drive_folder_id": "",
+      "drive_folder_url": ""
+    },
+    {
+      "source_row": 61,
+      "school_code": "SCH-060",
+      "school_name": "SD MUHAMMADIYAH 49",
+      "theme_primary": "#176B5C",
+      "theme_accent": "#40B2A0",
+      "theme_background": "#EDF6F3",
+      "spreadsheet_id": "",
+      "spreadsheet_url": "",
+      "script_id": "",
+      "webapp_url": "",
+      "drive_folder_id": "",
+      "drive_folder_url": ""
     }
   ]
 }

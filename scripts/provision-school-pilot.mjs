@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { googleOwnerApi } from './google-owner-api.mjs';
 const root = path.resolve(import.meta.dirname, '..');
 const schoolsFile = path.join(root, 'config', 'schools.json');
@@ -77,6 +78,10 @@ try {
       // is only needed when initializing a project without a private key.
       const priorContent = await request(`${api}/${school.script_id}/content`);
       let centralPrivate = priorContent.files?.find(file => file.name === 'CentralAccessPrivate');
+      if (!centralPrivate && !school.deployment_id && process.argv?.includes('--new-central-key')) {
+        const key = randomBytes(32).toString('hex');
+        centralPrivate = {name:'CentralAccessPrivate',type:'SERVER_JS',source:'function getSchoolCentralKey_() { return '+JSON.stringify(key)+'; }\n'};
+      }
       if (!centralPrivate) {
         const privateFile=path.join(process.env.LOCALAPPDATA,'CBT58-QA','remote-baseline-20261123','central-config-next.json');
         const key=JSON.parse(fs.readFileSync(privateFile,'utf8')).schoolKeys[school.school_id];

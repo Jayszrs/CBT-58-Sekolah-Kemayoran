@@ -10,7 +10,7 @@
       "name": "SDN KEMAYORAN 01",
       "renamed": false,
       "public_role": "writer",
-      "checked_at": "2026-11-23T22:08:35.510Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -22,7 +22,7 @@
       "name": "SDN KEMAYORAN 07 PG",
       "renamed": false,
       "public_role": "writer",
-      "checked_at": "2026-11-23T22:08:34.500Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -34,7 +34,7 @@
       "name": "SDN KEMAYORAN 09 PG",
       "renamed": false,
       "public_role": "writer",
-      "checked_at": "2026-11-23T22:08:34.578Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -46,7 +46,7 @@
       "name": "SDN KEMAYORAN 13 PG",
       "renamed": false,
       "public_role": "writer",
-      "checked_at": "2026-11-23T22:08:34.507Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -58,7 +58,7 @@
       "name": "SDN KEMAYORAN 15",
       "renamed": false,
       "public_role": "writer",
-      "checked_at": "2026-11-23T22:09:10.361Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -70,7 +70,7 @@
       "name": "SDN UTAN PANJANG 01",
       "renamed": false,
       "public_role": "writer",
-      "checked_at": "2026-11-23T22:09:09.648Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -82,7 +82,7 @@
       "name": "SDN UTAN PANJANG 03",
       "renamed": false,
       "public_role": "writer",
-      "checked_at": "2026-11-23T22:09:09.042Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -94,7 +94,7 @@
       "name": "SDN GUNUNG SAHARI SELATAN 01",
       "renamed": false,
       "public_role": "writer",
-      "checked_at": "2026-11-23T22:09:10.537Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -106,7 +106,7 @@
       "name": "SDN HARAPAN MULIA 01",
       "renamed": false,
       "public_role": "writer",
-      "checked_at": "2026-11-23T22:09:42.940Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -118,7 +118,7 @@
       "passed": true,
       "editor_head_restored": true,
       "recovered": true,
-      "checked_at": "2026-11-23T22:24:12.843Z"
+      "checked_at": "2026-12-06T14:34:17.473Z"
     },
     {
       "school": "SCH-011",
@@ -129,7 +129,7 @@
       "passed": true,
       "editor_head_restored": true,
       "recovered": true,
-      "checked_at": "2026-11-23T22:24:26.891Z"
+      "checked_at": "2026-12-06T14:34:17.473Z"
     },
     {
       "school": "SCH-012",
@@ -140,7 +140,7 @@
       "name": "SDN KEBON KOSONG 02 PG",
       "renamed": false,
       "public_role": "writer",
-      "checked_at": "2026-11-23T22:19:44.357Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "error": "frame.evaluate: Error: Sharing timeout\n    at eval (eval at evaluate (:368:30), <anonymous>:1:70)",
       "editor_head_restored": true
     },
@@ -153,7 +153,7 @@
       "name": "SDN KEBON KOSONG 03 PG",
       "renamed": false,
       "public_role": "writer",
-      "checked_at": "2026-11-23T22:20:18.746Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -165,7 +165,7 @@
       "name": "SDN KEBON KOSONG 05 PG",
       "renamed": false,
       "public_role": "writer",
-      "checked_at": "2026-11-23T22:20:53.345Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -177,7 +177,7 @@
       "name": "SDN KEBON KOSONG 09",
       "renamed": false,
       "public_role": "writer",
-      "checked_at": "2026-11-23T22:21:25.065Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -187,7 +187,7 @@
       "name": "SDN KEBON KOSONG 13",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:29:19.141Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -197,7 +197,7 @@
       "name": "SDN KEBON KOSONG 15 PG",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:29:19.514Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -207,7 +207,7 @@
       "name": "SDN KEBON KOSONG 16 PG",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:29:19.837Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -217,7 +217,7 @@
       "name": "SDN KEBON KOSONG 17 PG",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:29:20.157Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -227,7 +227,7 @@
       "name": "SDN SERDANG 01 PG",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:29:20.469Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -237,7 +237,7 @@
       "name": "SDN SERDANG 05 PG",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:29:21.533Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -247,7 +247,7 @@
       "name": "SDN SERDANG 07",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:29:22.124Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -257,7 +257,7 @@
       "name": "SDN SERDANG 11",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:29:22.463Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -267,7 +267,7 @@
       "name": "SDN SERDANG 13 PG",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:29:22.803Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -277,7 +277,7 @@
       "name": "SDN CEMPAKA BARU 03 PG",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:29:23.101Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -287,7 +287,7 @@
       "name": "SDN CEMPAKA BARU 05 PG",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:29:59.086Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -297,7 +297,7 @@
       "name": "SDN CEMPAKA BARU 07 PG",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:29:59.421Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -307,7 +307,7 @@
       "name": "SDN CEMPAKA BARU 12 PG",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:29:59.730Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -317,7 +317,7 @@
       "name": "SDN SUMUR BATU 01 PG",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:30:00.072Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -327,7 +327,7 @@
       "name": "SDN SUMUR BATU 03 PG",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:30:00.387Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -337,7 +337,7 @@
       "name": "SDN SUMUR BATU 06",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:30:01.772Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -347,7 +347,7 @@
       "name": "SDN SUMUR BATU 08",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:30:02.101Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -357,7 +357,7 @@
       "name": "SDN SUMUR BATU 12 PG",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:30:02.419Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -367,7 +367,7 @@
       "name": "SDN SUMUR BATU 14 PG",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:30:02.745Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -377,7 +377,7 @@
       "name": "SDN CEMPAKA BARU 01",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:30:03.082Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -387,7 +387,7 @@
       "name": "SDN CEMPAKA BARU 09 PG",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:30:39.558Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -397,7 +397,7 @@
       "name": "SDN CEMPAKA BARU 11 PG",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:30:39.885Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -407,7 +407,7 @@
       "name": "SD AL-MARHAMAH",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:30:40.209Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -417,7 +417,7 @@
       "name": "SDS AL-MUDDATSIRIYAH",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:30:40.554Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -427,7 +427,7 @@
       "name": "SDS AS-SALAM",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:30:40.888Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -437,7 +437,7 @@
       "name": "SDS BUDI MULIA",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:30:47.394Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -447,7 +447,7 @@
       "name": "SDS KARTINI",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:30:47.705Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -457,7 +457,7 @@
       "name": "SDS KARMEL",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:30:48.066Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -467,7 +467,7 @@
       "name": "SDS KRISTEN KANAAN",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:30:48.391Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -477,7 +477,7 @@
       "name": "SDS MUHAMMADIYAH I",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:30:48.716Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -487,7 +487,7 @@
       "name": "SDS NURANI",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:31:20.490Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -497,7 +497,7 @@
       "name": "SDS TAMAN SISWA",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:31:20.822Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -507,7 +507,7 @@
       "name": "SDS TP KENCANA",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:31:21.139Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -517,7 +517,7 @@
       "name": "SD ISLAM SUKAMULYA",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:31:21.454Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -527,7 +527,7 @@
       "name": "SDIT INSAN MULIA JAKARTA",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:31:21.768Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -537,7 +537,7 @@
       "name": "SDIT QATRUNNADA",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:31:28.841Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -547,7 +547,7 @@
       "name": "SD KRISTEN PENABUR 3",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:31:29.177Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -557,7 +557,7 @@
       "name": "SD KRISTEN SAINT JOHN",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:31:29.523Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -567,7 +567,7 @@
       "name": "SD MUHAMMADIYAH 50",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:31:29.865Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -577,7 +577,7 @@
       "name": "SD SANDIKA",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:31:30.208Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -587,7 +587,7 @@
       "name": "SD SANTO MIKAEL",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:31:56.620Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -597,7 +597,7 @@
       "name": "SD STRADA VAN LITH I",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:31:56.902Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
     },
     {
@@ -607,9 +607,28 @@
       "name": "SEKOLAH DASAR UNIVERSAL",
       "public_role": "writer",
       "passed": true,
-      "checked_at": "2026-11-23T22:31:57.181Z",
+      "checked_at": "2026-12-06T14:34:17.473Z",
       "editor_head_restored": true
+    },
+    {
+      "school": "SCH-059",
+      "folder_id": "1QqaWehdmX6RGZJwxymVITBOo48t8iU_4",
+      "school_name": "SD GANDHI MEMORIAL INTERCONTINENTAL SCHOOL",
+      "name": "SD GANDHI MEMORIAL INTERCONTINENTAL SCHOOL",
+      "public_role": "writer",
+      "passed": true,
+      "checked_at": "2026-12-06T14:34:17.473Z"
+    },
+    {
+      "school": "SCH-060",
+      "folder_id": "1bMZaEhKzKXjfDZaX3VzgT5nsSDSwXxk3",
+      "school_name": "SD MUHAMMADIYAH 49",
+      "name": "SD MUHAMMADIYAH 49",
+      "public_role": "writer",
+      "passed": true,
+      "checked_at": "2026-12-06T14:34:17.473Z"
     }
   ],
-  "public_editor_verified": 58
+  "public_editor_verified": 58,
+  "checked_at": "2026-12-06T14:34:17.473Z"
 }
