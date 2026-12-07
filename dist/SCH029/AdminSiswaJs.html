@@ -104,6 +104,12 @@ function renderTabelSiswa() {
         </div>
       </td>
     `;
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'btn btn-outline';
+    reset.textContent = 'Reset Password';
+    reset.addEventListener('click', () => requestStudentPasswordReset(s.nisn, reset));
+    tr.lastElementChild.firstElementChild.append(reset);
     tbody.appendChild(tr);
   });
 
@@ -240,6 +246,27 @@ function deleteThisSiswa(nisn) {
       }).finally(() => {
         document.body.style.cursor = originalText;
       });
+    }
+  );
+}
+
+function requestStudentPasswordReset(nisn, button) {
+  openConfirmModal(
+    'Reset password siswa',
+    'Password siswa ini akan kembali ke nama lengkap tanpa spasi dan tanda baca, dalam huruf kecil, diikuti 123.',
+    'Reset password',
+    async () => {
+      button.disabled = true;
+      try {
+        const result = await api.call('executeAdminAction', AppStore.user.data.token, 'resetStudentPassword', {nisn});
+        if (!result.success) throw Error(result.message);
+        showToast('Password siswa sudah kembali ke password awal.', 'success');
+        loadDataSiswa(true);
+      } catch (error) {
+        showToast(error.message || 'Reset password siswa gagal.', 'error');
+      } finally {
+        button.disabled = false;
+      }
     }
   );
 }

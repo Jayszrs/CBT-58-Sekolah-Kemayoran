@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {schoolPublicRecords} from './school-public-links.mjs';
+import {schoolPublicRecords,verifiedSchoolIds} from './school-public-links.mjs';
 const root=path.resolve(import.meta.dirname,'..');
 const site=JSON.parse(fs.readFileSync(path.join(root,'config/public-admin-site.json')));
 const recovery=JSON.parse(fs.readFileSync(path.join(root,'config/central-admin-recovery.json')));
@@ -21,10 +21,7 @@ html=html.replace(old,`const call = async (method,...args) => {
 };`).replace('id="owner-login"','id="owner-login" style="display:none!important"');
 if(html.includes('google.script.run'))throw Error('Antarmuka masih memakai koneksi browser langsung ke Google.');
 const schools=JSON.parse(fs.readFileSync(path.join(root,'config/schools.json')));
-const backendReportPath=path.join(root,'reports/school-public-backends.json');
-const backendReport=fs.existsSync(backendReportPath)?JSON.parse(fs.readFileSync(backendReportPath)):null;
-const installed=(backendReport?.passed?backendReport:JSON.parse(fs.readFileSync(path.join(root,'reports/central-admin-live-qa.json')))).schools.map(s=>s.school.replace('-',''));
-const records=schoolPublicRecords(schools,site.public_url||site.expected_url,new Set(installed));
+const records=schoolPublicRecords(schools,site.public_url||site.expected_url,verifiedSchoolIds());
 fs.writeFileSync(path.join(root,'config/public-school-links.json'),JSON.stringify(records,null,2)+'\n');
 let schoolHtml=fs.readFileSync(path.join(root,'frontend/Page.html'),'utf8').replace(/<\?!=\s*include_\('([\w-]+)'\);\s*\?>/g,(_,name)=>fs.readFileSync(path.join(root,'frontend',name+'.html'),'utf8'));
 schoolHtml=schoolHtml.replace('<?!= JSON.stringify(getAppConfig_()) ?>','__SCHOOL_CONFIG_JSON__').replace('<?!= JSON.stringify(urlParams) ?>','__SCHOOL_PARAMS_JSON__').replace('<?!= JSON.stringify(centralLogin) ?>','__SCHOOL_LOGIN_JSON__');

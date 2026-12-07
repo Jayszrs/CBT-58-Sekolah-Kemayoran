@@ -34,6 +34,12 @@ URL aktual ada di `config/schools.json`, tab MASTER SEKOLAH dan DEPLOY & URL. `r
 
 Tautan di tab **LINK SEKOLAH** pada [spreadsheet monitoring](https://docs.google.com/spreadsheets/d/1ctiUbPqLGSxsRsM79SPRIrwucJ9aTeR0wM9UrjR92Ns/edit#gid=100008) dan [daftar 60 sekolah](docs/LINK-58-SEKOLAH.html) memakai jalur Apps Script `/a/~/macros/` untuk browser dengan beberapa akun Google. Hasil pemeriksaan HTTP ada di [laporan Web App](reports/public-webapps.json).
 
+### Reset password
+
+- Superadmin membuka [panel pusat Apps Script](https://script.google.com/a/~/macros/s/AKfycbwZ6vDz9Czb1Pyo0Z63NuOJAbGg3oqRb4BZrDIZ9DFI9ngBC36GehCaUY3_iHDqtDlL6A/exec), memilih sekolah, lalu menekan **Reset password admin** dan mengonfirmasi.
+- Tombol **Reset password admin** di halaman login sekolah dapat dijalankan pemilik Google yang terverifikasi. Pengguna lain mendapat petunjuk untuk menghubungi superadmin.
+- Di **Data Siswa**, admin memilih siswa dan menekan **Reset Password**. Password bawaan memakai nama lengkap siswa dalam huruf kecil tanpa spasi atau tanda baca, diikuti `123`. Reset admin memakai pola yang sama berdasarkan nama sekolah.
+
 1. Buka URL Web App sekolah. Halaman siswa tersedia tanpa login Google.
 2. Pemilik menyelesaikan otorisasi Google aplikasi, termasuk izin Firebase dan email, sebelum operasional. Siswa tidak memberi izin Google.
 3. Halaman siswa menampilkan nama dan palet sekolah. Ujian masih tidak aktif sampai admin menyiapkannya.

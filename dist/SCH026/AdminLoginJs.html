@@ -42,6 +42,39 @@ function initAdminLogin() {
   }).catch(e => console.error(e));
 }
 
+function requestSchoolAdminPasswordReset() {
+  if (!APP_GLOBAL_CONFIG.ownerGoogleLoginAvailable) {
+    document.getElementById('admin-reset-help').classList.remove('hidden');
+    const link = document.getElementById('admin-reset-panel');
+    const url = APP_GLOBAL_CONFIG.centralRecoveryUrl || '';
+    if (/^https:\/\/script\.google\.com\/a\/~\/macros\/s\/[\w-]+\/exec$/.test(url)) {
+      link.href = url;
+      link.hidden = false;
+    }
+    return;
+  }
+  openConfirmModal(
+    'Reset password admin',
+    'Kembalikan password admin ke nama sekolah tanpa spasi dan tanda baca, dalam huruf kecil, diikuti 123.',
+    'Reset password',
+    async () => {
+      const button = document.getElementById('btn-reset-admin-password');
+      button.disabled = true;
+      try {
+        const result = await api.call('resetSchoolAdminPasswordForOwner');
+        if (!result.success) throw Error(result.message);
+        document.getElementById('admin-password').value = '';
+        initAdminLogin();
+        showToast('Password admin sudah kembali ke password awal.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Reset password gagal.', 'error');
+      } finally {
+        button.disabled = false;
+      }
+    }
+  );
+}
+
 function doGoogleOwnerLogin() {
   const button = document.getElementById('btn-google-owner');
   button.disabled = true;

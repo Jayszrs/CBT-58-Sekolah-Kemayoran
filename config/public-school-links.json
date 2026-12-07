@@ -7,7 +7,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbxhgwKz62beolFCvFxqNMIH2uJWB1H-2ac2Xot-gKbtNRSAIY5DLvadRS6Obg0vbnYq/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbxhgwKz62beolFCvFxqNMIH2uJWB1H-2ac2Xot-gKbtNRSAIY5DLvadRS6Obg0vbnYq/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1JiAJAVVYAGtCgNrorysnLV8t-MXB6RJ47bc-1KXK6r8/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-kemayoran-01",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-kemayoran-01",
     "theme": {
@@ -26,7 +26,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbydz1_astfbEniZFTSoPMBWwlL_kK2qwe1aFNDXfk6YpRAuLRm6CYhnASE9pcCsAkVk8A/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbydz1_astfbEniZFTSoPMBWwlL_kK2qwe1aFNDXfk6YpRAuLRm6CYhnASE9pcCsAkVk8A/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1Eo1M2B1T5Ut2Ujskr0GVLkSL4BaQ-lt08Js9Pn_XmLw/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-kemayoran-07-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-kemayoran-07-pg",
     "theme": {
@@ -45,7 +45,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbw6Gr7amR5VWDqBNetoO8PSWQ8Xoc7ejS-tEXXfDDM-NHKuskJcYymJccwLGwCWM4b6Ig/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbw6Gr7amR5VWDqBNetoO8PSWQ8Xoc7ejS-tEXXfDDM-NHKuskJcYymJccwLGwCWM4b6Ig/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1zhTCUAbtKm8xL7HxO4hnoF5zLH63jaKhfWlzyLYC2UY/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-kemayoran-09-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-kemayoran-09-pg",
     "theme": {
@@ -64,7 +64,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbzOY-R-vbdouWLhffzDTBMsATA4cRnyx73dF9lFgwrYHBOiek2N4vfKaSakAzBkJK851A/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbzOY-R-vbdouWLhffzDTBMsATA4cRnyx73dF9lFgwrYHBOiek2N4vfKaSakAzBkJK851A/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1lze7OvJs3TS5e0rMjaoqpX8I82Tg2YX8ryRklHHfwl0/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-kemayoran-13-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-kemayoran-13-pg",
     "theme": {
@@ -83,7 +83,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbyrwxI57wzyP7OFFeotbtEYyxyt5XLr4FiKlViBeCeG6F7GnS9pj8IZo_MO6jCSKO1j/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbyrwxI57wzyP7OFFeotbtEYyxyt5XLr4FiKlViBeCeG6F7GnS9pj8IZo_MO6jCSKO1j/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1L5UMVhKMpmxyipsSLKsc5RPlNGxa22etDh73QNqLAwM/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-kemayoran-15",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-kemayoran-15",
     "theme": {
@@ -102,7 +102,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbyPgHn_zSXc3WynxwYbDN-xg8tEJwRSNQynJYKB8FeaoSPZlnBVZwU_xwq0zqCEPCLv/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbyPgHn_zSXc3WynxwYbDN-xg8tEJwRSNQynJYKB8FeaoSPZlnBVZwU_xwq0zqCEPCLv/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1CIgTYHOsEwacFeH9DmJ_1md7gGe1VmacILdjSqIT5xw/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-utan-panjang-01",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-utan-panjang-01",
     "theme": {
@@ -121,7 +121,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbwpKvBxDKY3Rgfy5a0Tnlmq83Lbx_1PmMbvDrnkuR1PuBzZpXDbfqaNwzeaQw4ToG1d/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbwpKvBxDKY3Rgfy5a0Tnlmq83Lbx_1PmMbvDrnkuR1PuBzZpXDbfqaNwzeaQw4ToG1d/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1kok01AtxQ49RpwbQXBi-eIANIdAkqdYD6wwzMWOIh2c/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-utan-panjang-03",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-utan-panjang-03",
     "theme": {
@@ -140,7 +140,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbxv5aU9LYQQ7X5Jg0i2R5MLHLIXaleYeGfEjvmEvqUGXNtr2wGU0F-jQfeKxLphIlSq/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbxv5aU9LYQQ7X5Jg0i2R5MLHLIXaleYeGfEjvmEvqUGXNtr2wGU0F-jQfeKxLphIlSq/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1o5XHxW8aLMa9pJgvT2FCS77D0-o3h3j50Klfkp4zqtU/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-gunung-sahari-selatan-01",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-gunung-sahari-selatan-01",
     "theme": {
@@ -159,7 +159,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbwftk-WjbCAdIcCXfKpwyH3VUHsmMcf8ILPMKm2jMCmUPN_iECAs36e1QVdvLF1RB1MUQ/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbwftk-WjbCAdIcCXfKpwyH3VUHsmMcf8ILPMKm2jMCmUPN_iECAs36e1QVdvLF1RB1MUQ/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1ud_ppdEWdRXYgUBbzlAptDlvapD_5-_aM_zXe24msX8/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-harapan-mulia-01",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-harapan-mulia-01",
     "theme": {
@@ -178,7 +178,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbwwL4q3EqeX1OsfaAEms5JmcH__RusshHOugTvlT580KwjP1qcZ0Etc3q1lY-owEbTM/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbwwL4q3EqeX1OsfaAEms5JmcH__RusshHOugTvlT580KwjP1qcZ0Etc3q1lY-owEbTM/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1_GouWSd4_uoxaEwIn99zCO8pQMiDpxHlv-81snMeCeM/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-harapan-mulia-03",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-harapan-mulia-03",
     "theme": {
@@ -197,7 +197,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbyYWqGrYJwJDYXwkZ11Ee5LMpMv3lI_JASA72fZ7ojlrdMeSxo26sdZGxM41Q2EXBKXmA/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbyYWqGrYJwJDYXwkZ11Ee5LMpMv3lI_JASA72fZ7ojlrdMeSxo26sdZGxM41Q2EXBKXmA/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/11RQ6-lZkbARJuTvxAIlVa201MAsH1yyqLwqOXCa8q2c/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-kebon-kosong-01-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-kebon-kosong-01-pg",
     "theme": {
@@ -216,7 +216,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbxHsJOsoVrHx_roa_RmEK0MTTvZXF_YbqEZm-NlGY3ZSgcV8dV8g05gbvWwQ6X47iHIRw/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbxHsJOsoVrHx_roa_RmEK0MTTvZXF_YbqEZm-NlGY3ZSgcV8dV8g05gbvWwQ6X47iHIRw/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/17mWdR3QqIp7G5tV6Gg684-xP_0b-P3ed_H5h1dvDQkU/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-kebon-kosong-02-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-kebon-kosong-02-pg",
     "theme": {
@@ -235,7 +235,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbzIFbEkMOzLf_QufyS42eyboFlj32iZpXZd0KkSy8wi3_hBsCHEiaOZJ6cC1hVyBXpaew/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbzIFbEkMOzLf_QufyS42eyboFlj32iZpXZd0KkSy8wi3_hBsCHEiaOZJ6cC1hVyBXpaew/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/136Ch10HD7fJtbLcj4bYYCMA9YVnsHYWyqzdAy0rhNtI/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-kebon-kosong-03-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-kebon-kosong-03-pg",
     "theme": {
@@ -254,7 +254,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbzhEP0WXbfYdv7a-6n9lSbnzctbg5neZMZuwMZ3UhNOJo-vnCNdENm_YOowJJCuhdCk/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbzhEP0WXbfYdv7a-6n9lSbnzctbg5neZMZuwMZ3UhNOJo-vnCNdENm_YOowJJCuhdCk/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1ckXg8ffIPyDamGPmTCP7QoEIfURXJQ0LASVAbnUGAIU/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-kebon-kosong-05-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-kebon-kosong-05-pg",
     "theme": {
@@ -273,7 +273,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbxvBGlIXOhH4Jd5XRnflT7ZAUsKtU4KKP8JsZ0IlaNftb6r-K-zeYbda9Y6GALSDrlNZQ/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbxvBGlIXOhH4Jd5XRnflT7ZAUsKtU4KKP8JsZ0IlaNftb6r-K-zeYbda9Y6GALSDrlNZQ/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/18RZXjgh-f1FNNMnvfvBaYLaqCW9Mp4wGna_U4_AGfjk/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-kebon-kosong-09",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-kebon-kosong-09",
     "theme": {
@@ -292,7 +292,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbzDVGsS6WrmJBNuLCkEPH7rWZg2e4MkuWOo2aB_oS7zx1BINtiY7wS-WvR9oNfOAys/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbzDVGsS6WrmJBNuLCkEPH7rWZg2e4MkuWOo2aB_oS7zx1BINtiY7wS-WvR9oNfOAys/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1ZZM5lwMGHMAntV3U0AOtVaj2vzm0ZOlxewNFIq62O48/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-kebon-kosong-13",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-kebon-kosong-13",
     "theme": {
@@ -311,7 +311,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbw_VmRcI5nYmxsIxXFQafH-6AdF1ESEJCqXwKxDzJtngDxAyVDr9eVKI5P_mRxiX4pB7g/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbw_VmRcI5nYmxsIxXFQafH-6AdF1ESEJCqXwKxDzJtngDxAyVDr9eVKI5P_mRxiX4pB7g/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/14nowrgh-cHUWjHdJsvFUyCFyKBIbNRS3Lo_GcgNb7hU/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-kebon-kosong-15-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-kebon-kosong-15-pg",
     "theme": {
@@ -330,7 +330,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbzkhH5JfQiC_S24GBgIO89nYbsVQKf8ppK4EFZJplpci_DlNkKi-uqcBwx6zNWm38EUyA/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbzkhH5JfQiC_S24GBgIO89nYbsVQKf8ppK4EFZJplpci_DlNkKi-uqcBwx6zNWm38EUyA/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1YuRHgh108kPXaCyKAN15lj5JjMA8suOmQ7_XTJpdW54/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-kebon-kosong-16-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-kebon-kosong-16-pg",
     "theme": {
@@ -349,7 +349,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbwQnuXemEi2htFiW-XKPZJ9g1Q2_WK6hpJAE-v3uaBAXYUfINhJ2oFP1JtL8RwTn0Ik/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbwQnuXemEi2htFiW-XKPZJ9g1Q2_WK6hpJAE-v3uaBAXYUfINhJ2oFP1JtL8RwTn0Ik/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1AEzS9qqvxVAzoeS1moYsv1bJBDhv014ikeq2sSx4TGc/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-kebon-kosong-17-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-kebon-kosong-17-pg",
     "theme": {
@@ -368,7 +368,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbyq_ZN-GTcW5Hm9CuBoY-KjYhopXOHBLDYQ6rXzp21s-fAVbl9vhOwbuHfVlqPDh_dA/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbyq_ZN-GTcW5Hm9CuBoY-KjYhopXOHBLDYQ6rXzp21s-fAVbl9vhOwbuHfVlqPDh_dA/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1WEu5HSlslCMkwmW9WzixfP7VJmfDjSvreLjqjc6hfmU/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-serdang-01-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-serdang-01-pg",
     "theme": {
@@ -387,7 +387,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbxsYHMFzZY7CeY30EwLqRVEOVi_G-qPXhWCSxoxq9RqxM4XorUPVR4xHnV6mXJITucSpw/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbxsYHMFzZY7CeY30EwLqRVEOVi_G-qPXhWCSxoxq9RqxM4XorUPVR4xHnV6mXJITucSpw/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1snPvP0FjGY26VEWey7FsjbFFXzRRX_3EBFotFNDJjrs/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-serdang-05-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-serdang-05-pg",
     "theme": {
@@ -406,7 +406,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbylKwwUx4XbltHLIZ4mXN2nHS-nzYJs-2m2D-03_kJdwgMNjq2CQPQCUIbUZuZEWC_7/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbylKwwUx4XbltHLIZ4mXN2nHS-nzYJs-2m2D-03_kJdwgMNjq2CQPQCUIbUZuZEWC_7/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1yXRfunGwtfGyVmYBYUXAVgmr4-1vyaC8qj3qmPlXmZQ/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-serdang-07",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-serdang-07",
     "theme": {
@@ -425,7 +425,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbxzyNX-MU1GKGKbTFsVSuyfbvmY16Xg2B1JYdu4HNF466iPA9XzgHTrhLFQtOk5e-WUPw/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbxzyNX-MU1GKGKbTFsVSuyfbvmY16Xg2B1JYdu4HNF466iPA9XzgHTrhLFQtOk5e-WUPw/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1lfvlSGfDoIjBMKY345U5gLFnGu7HH32q8qdz71g0CCE/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-serdang-11",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-serdang-11",
     "theme": {
@@ -444,7 +444,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbxo_EZ-Ouq-lFnHW4nfmWY246ZKLeZ1FACbcrnueUTdVcUIZ0mCaghDddcxIYHyEmH8aQ/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbxo_EZ-Ouq-lFnHW4nfmWY246ZKLeZ1FACbcrnueUTdVcUIZ0mCaghDddcxIYHyEmH8aQ/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/14kgjQSuZTTq0eL4QEEpb4mE37DPYWuG4rDdltaWQbkk/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-serdang-13-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-serdang-13-pg",
     "theme": {
@@ -463,7 +463,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbzl0xMtbvyiUc-VsOltWgfkEuGUM9A6IhuTKKfzS9Ht4pSMojSz28YLgX0YN3k93gCg/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbzl0xMtbvyiUc-VsOltWgfkEuGUM9A6IhuTKKfzS9Ht4pSMojSz28YLgX0YN3k93gCg/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1Y302fMvp4L2fTpMOaF28rfoaegLz2_wgCbA2X21CAlE/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-cempaka-baru-03-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-cempaka-baru-03-pg",
     "theme": {
@@ -482,7 +482,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbzgW37yHHap-hMOyXZhNHSBuD7itxRyyWlNJsaz1s5jIc0hksKyit67U2TKoNiEhBmA/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbzgW37yHHap-hMOyXZhNHSBuD7itxRyyWlNJsaz1s5jIc0hksKyit67U2TKoNiEhBmA/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1HAwqiqzT8tPlEc9ezaA__pQQ8nlVzIXd66FiTqBeuSE/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-cempaka-baru-05-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-cempaka-baru-05-pg",
     "theme": {
@@ -501,7 +501,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbyvSdE-4_D5amahZwo_-hzA4hJgW5FysT6vYixUZXfzZ7EEZeYS86pZRVLTWJLM0ls/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbyvSdE-4_D5amahZwo_-hzA4hJgW5FysT6vYixUZXfzZ7EEZeYS86pZRVLTWJLM0ls/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1MsirC5-JfK6ZcPwalX-Hns0gvCCl9zzEBiCduLjWMFo/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-cempaka-baru-07-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-cempaka-baru-07-pg",
     "theme": {
@@ -520,7 +520,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbyiYwa21lALyc37Tr98OsQm7Y3DF7vCU7Kvm4Uf-4YvAEW76CcMzvNANEA1WB8-xLk/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbyiYwa21lALyc37Tr98OsQm7Y3DF7vCU7Kvm4Uf-4YvAEW76CcMzvNANEA1WB8-xLk/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/10l4MDjRt_y-NEp0Q3_UFs7iCsPV7cC5190kzv3WRQO4/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-cempaka-baru-12-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-cempaka-baru-12-pg",
     "theme": {
@@ -539,7 +539,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbx3ZGdwZbL2lyUPF6I-lBri1ixKF36vMspUtN8r8p3GIjrBjMnGCBu7BNY25n_WwA/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbx3ZGdwZbL2lyUPF6I-lBri1ixKF36vMspUtN8r8p3GIjrBjMnGCBu7BNY25n_WwA/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1OsqZn9d07a47YixX2LZrshuQkba1sw9c0uAxTX9f0Y0/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-sumur-batu-01-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-sumur-batu-01-pg",
     "theme": {
@@ -558,7 +558,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbyvFeqxm8p9KLQlSW5XnVFnvpaBkAIzeofIZx4MurViN3_qewIyzppPuenwp-fbbrrl/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbyvFeqxm8p9KLQlSW5XnVFnvpaBkAIzeofIZx4MurViN3_qewIyzppPuenwp-fbbrrl/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1-ApawL3ZFR5G19fqc3aL1kgKi4U5Kfo3Z_3ByXyqxh4/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-sumur-batu-03-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-sumur-batu-03-pg",
     "theme": {
@@ -577,7 +577,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbzfkql5mhrVvqj_x0197vz5DqSblZ0Q7FX4-adhj21gZBvoSyxXQZamnTB_pDfjDl6z1A/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbzfkql5mhrVvqj_x0197vz5DqSblZ0Q7FX4-adhj21gZBvoSyxXQZamnTB_pDfjDl6z1A/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1H1-p9ERMYcdXA9Ypc0h3eerxsCa4P5Dw5i2t3a0Bc_U/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-sumur-batu-06",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-sumur-batu-06",
     "theme": {
@@ -596,7 +596,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbwDIaqet3hJv_wN8YVhjvMYBzBMmhHkB8skgiJRe7DLN6GvLvHOIfCN1KXhvPTConLd/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbwDIaqet3hJv_wN8YVhjvMYBzBMmhHkB8skgiJRe7DLN6GvLvHOIfCN1KXhvPTConLd/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/13xTne0q4CKh6rcMlUWijsQOwZR0LHqtbn8rQC1Ib6ao/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-sumur-batu-08",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-sumur-batu-08",
     "theme": {
@@ -615,7 +615,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbyPaLeidKi38ukCXA2T9XEzq2g6RL-DhWuUJ9hxfO6M1RGpxp9ZkzTjiJU0Eug44H-Y/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbyPaLeidKi38ukCXA2T9XEzq2g6RL-DhWuUJ9hxfO6M1RGpxp9ZkzTjiJU0Eug44H-Y/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1p9sPzlZxY9pYUgmbFH2meruzfa5ubOYzqv3hJ4Jkjek/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-sumur-batu-12-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-sumur-batu-12-pg",
     "theme": {
@@ -634,7 +634,7 @@
     "backend": "https://script.google.com/macros/s/AKfycby3_LfvQC7QMTImZVTkJr-TWY60rkU6LYkwgxt3Nk9Hcyq2ZsdZVusT7aev96SNxk7n/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycby3_LfvQC7QMTImZVTkJr-TWY60rkU6LYkwgxt3Nk9Hcyq2ZsdZVusT7aev96SNxk7n/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1DTWzc65sLGhCd-CM-jyg0gxuL5KHMrqFybsnci7y4Wc/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-sumur-batu-14-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-sumur-batu-14-pg",
     "theme": {
@@ -653,7 +653,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbwzT-SXkmbOSvPVL6vCk65jnmxLUIBEfUjxCZ-XqusjOPgNsL9VVb35SL6oJnHdSKFF/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbwzT-SXkmbOSvPVL6vCk65jnmxLUIBEfUjxCZ-XqusjOPgNsL9VVb35SL6oJnHdSKFF/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1gcA76HEszSxccjhP2E0fH-ud2JdHCVzQUR6i35SKeAw/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-cempaka-baru-01",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-cempaka-baru-01",
     "theme": {
@@ -672,7 +672,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbyUhG9FnhTYDIHwz8x_0aB8Bm2B3g1btpwQGLmkTHLRaiNohyT444Ur5tL81UinrP6W/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbyUhG9FnhTYDIHwz8x_0aB8Bm2B3g1btpwQGLmkTHLRaiNohyT444Ur5tL81UinrP6W/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/15BxDy3t5L3_gT6euZuz1fXuK3ptuOjW-8R9GfD0NlNU/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-cempaka-baru-09-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-cempaka-baru-09-pg",
     "theme": {
@@ -691,7 +691,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbyeQfhEET30LD8mfyGwhmAMS50Hlizb6IR4XoUJ1vt3GXqioi6jCf8m-qhxAxZALTB-/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbyeQfhEET30LD8mfyGwhmAMS50Hlizb6IR4XoUJ1vt3GXqioi6jCf8m-qhxAxZALTB-/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1IsFbTwoMOoVqfl5g6zyTkq0ydPnJS0KpEiFJxsvrvMQ/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sdn-cempaka-baru-11-pg",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sdn-cempaka-baru-11-pg",
     "theme": {
@@ -710,7 +710,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbwMZ3Y8wx6_CtjgUphA0aw4JKhu_fjFc47Ws4vEprO_Rc0mRbnW7R02iQ_W2_pWnalc/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbwMZ3Y8wx6_CtjgUphA0aw4JKhu_fjFc47Ws4vEprO_Rc0mRbnW7R02iQ_W2_pWnalc/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1FwsYEJE3bwdkOJFKBjJXILtOOtW2Kauc3ZL5IyWQDUw/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sd-al-marhamah",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sd-al-marhamah",
     "theme": {
@@ -729,7 +729,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbwCS2JeCBniZMU2PRHlFk480GxIjobulkFDBNDZWX7XR_PtmzIsEO_1aH1LKRQnZVbz/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbwCS2JeCBniZMU2PRHlFk480GxIjobulkFDBNDZWX7XR_PtmzIsEO_1aH1LKRQnZVbz/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1SwNNZ0FMjl8jRTwNTnWy_SpoBTCiIzsHApr4GS32jhk/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sds-al-muddatsiriyah",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sds-al-muddatsiriyah",
     "theme": {
@@ -748,7 +748,7 @@
     "backend": "https://script.google.com/macros/s/AKfycbzpbapg9QFfWNNE6mhHLf_QJuwmfBZle7WhjozDsOy1XlP_KfMCTszbO48vcC0ekUBhpA/exec",
     "browserUrl": "https://script.google.com/a/~/macros/s/AKfycbzpbapg9QFfWNNE6mhHLf_QJuwmfBZle7WhjozDsOy1XlP_KfMCTszbO48vcC0ekUBhpA/exec",
     "spreadsheet": "https://docs.google.com/spreadsheets/d/1qQrEofJhw3I2Umo-5JufjzndCIqhAepTCXd6wFYkiPU/edit",
-    "enabled": false,
+    "enabled": true,
     "publicUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/sekolah/sds-as-salam",
     "dataUrl": "https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.site/data/sds-as-salam",
     "theme": {

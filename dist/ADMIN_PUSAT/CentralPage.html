@@ -37,10 +37,28 @@ function render() {
     name.className='school';if(/^#[\da-f]{6}$/i.test(s.color))name.style.setProperty('--school-color',s.color);name.append(document.createTextNode(s.name));const code=document.createElement('small');code.textContent=s.code;name.append(code);
     owner.textContent=s.account;const email=document.createElement('small');email.textContent=s.owner;owner.append(email);
     const links=document.createElement('div');links.className='links';const manage=document.createElement('button');manage.className='button primary';manage.textContent='Kelola';manage.disabled=!s.centralAccess;manage.title=s.centralAccess?'Buka admin sekolah':'Menunggu pemasangan akses super admin';
-    manage.onclick=async()=>{const tab=window.open('about:blank','_blank');if(!tab){$('message').textContent='Izinkan tab baru untuk membuka admin sekolah.';return;}tab.opener=null;manage.disabled=true;$('message').textContent='';try{const result=await call('centralOpenSchool',session,s.code);tab.location.href=result.url.replace(/^https:\/\/script\.google\.com\/macros\/s\//,'https://script.google.com/a/~/macros/s/');}catch(e){tab.close();$('message').textContent=errorText(e);}finally{manage.disabled=false;}};
-    links.append(manage,link('Web app',s.webapp),link('Spreadsheet',s.spreadsheet),link('Drive',s.drive));access.append(links);tr.append(name,owner,access);$('schools').append(tr);
+    manage.onclick=()=>openSchool(s,manage);
+    const reset=document.createElement('button');reset.type='button';reset.className='button';reset.textContent='Reset password admin';reset.disabled=!s.centralAccess;
+    reset.onclick=()=>openSchool(s,reset,true);
+    links.append(manage,reset,link('Web app',s.webapp),link('Spreadsheet',s.spreadsheet),link('Drive',s.drive));access.append(links);tr.append(name,owner,access);$('schools').append(tr);
   }
   if(!shown.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent='Sekolah tidak ditemukan. Ubah pencarian atau filter akun.';tr.append(td);$('schools').append(tr);}
+}
+async function openSchool(school,button,reset=false) {
+  const tab=window.open('about:blank','_blank');
+  if(!tab){$('message').textContent='Izinkan tab baru untuk membuka admin sekolah.';return;}
+  tab.opener=null;button.disabled=true;$('message').textContent='';
+  try {
+    const result=await call('centralOpenSchool',session,school.code);
+    const url=new URL(result.url);
+    if(url.origin==='https://script.google.com')url.pathname=url.pathname.replace(/^\/macros\/s\//,'/a/~/macros/s/');
+    if(reset)url.searchParams.set('reset_admin','1');
+    tab.location.href=url.href;
+  } catch(error) {
+    tab.close();$('message').textContent=errorText(error);
+  } finally {
+    button.disabled=false;
+  }
 }
 $('login-form').onsubmit=async e=>{e.preventDefault();$('login-submit').disabled=true;try{await enter(await call('centralLogin',$('username').value,$('password').value));}catch(e){showLogin(errorText(e));}finally{$('login-submit').disabled=false;}};
 $('owner-login').onclick=async()=>{$('owner-login').disabled=true;try{await enter(await call('centralOwnerLogin'));}catch(e){showLogin(errorText(e));}finally{$('owner-login').disabled=false;}};

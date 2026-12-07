@@ -361,6 +361,19 @@ function changeAdminPassword_(oldPassword, newPassword) {
   return adminAuthenticationManagerInstance.executePasswordChange(oldPassword, newPassword);
 }
 
+function defaultAccountPassword_(name) {
+  const normalized = String(name || '').normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]/gu, '');
+  return normalized ? normalized + '123' : '';
+}
+
+function resetSchoolAdminPasswordForOwner() {
+  return resetSchoolAdminPassword_('');
+}
+
+function resetSchoolAdminPassword_(actorToken) {
+  return setSchoolAdminPassword_(actorToken, defaultAccountPassword_(getSchoolMetadata_().schoolName));
+}
+
 function setSchoolAdminPassword_(actorToken, newPassword) {
   if (!verifyCentralSchoolSession_(actorToken) && !isGoogleSchoolOwner_()) {
     return {success: false, message: 'Hanya superadmin pusat atau pemilik Google yang dapat mengatur akun admin sekolah.'};
@@ -368,7 +381,10 @@ function setSchoolAdminPassword_(actorToken, newPassword) {
   if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 256) {
     return {success: false, message: 'Password admin harus 8–256 karakter.'};
   }
-  PropertiesService.getScriptProperties().setProperty('ADMIN_PASSWORD', credentialHash_(newPassword));
+  PropertiesService.getScriptProperties().setProperties({
+    ADMIN_PASSWORD: credentialHash_(newPassword),
+    ADMIN_PASSWORD_GENERATION: newOpaqueCredential_()
+  });
   const cache = CacheService.getScriptCache();
   cache.remove('ADMIN_LOGIN_FAILED_ATTEMPTS');
   cache.remove('ADMIN_LOGIN_COOLDOWN');

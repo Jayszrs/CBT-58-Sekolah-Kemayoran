@@ -185,6 +185,10 @@
       </div>
       
       <div class="footer-text">
+        <button type="button" class="btn btn-outline" id="btn-reset-admin-password" onclick="requestSchoolAdminPasswordReset()">Reset password admin</button>
+        <p id="admin-reset-help" class="hidden" role="status">Minta superadmin memilih sekolah ini lalu tekan Reset password admin.
+          <a id="admin-reset-panel" target="_blank" rel="noopener noreferrer" hidden>Buka panel reset superadmin</a>
+        </p>
         <div>
           <a href="#" onclick="event.preventDefault(); navigateTo('student-login');" class="student-link">
             &larr; Kembali ke Portal Siswa
