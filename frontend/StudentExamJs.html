@@ -179,14 +179,14 @@ function startExamData() {
         }
       }
       
-      const saved = localStorage.getItem('CBT_ANSWERS_' + AppStore.user.data.nisn);
+      const saved = localStorage.getItem(studentAnswerStorageKey('CBT_ANSWERS_')) || res.data.answersDraft;
       if (saved) {
         examState.jawaban = JSON.parse(saved);
       } else {
         examState.jawaban = {};
       }
       
-      const savedRagu = localStorage.getItem('CBT_RAGU_' + AppStore.user.data.nisn);
+      const savedRagu = localStorage.getItem(studentAnswerStorageKey('CBT_RAGU_'));
       if (savedRagu) {
         examState.ragu = JSON.parse(savedRagu);
       } else {
@@ -198,6 +198,7 @@ function startExamData() {
       try { deadline = JSON.parse(sessionStorage.getItem('CBT_EXAM_DEADLINE')); } catch (error) {}
       examState.endTime = deadline?.sessionToken === sessionToken && Number.isFinite(deadline.endTime)
         ? deadline.endTime : res.data.serverTime + (res.data.durasiMenit * 60 * 1000);
+      if (Number.isFinite(res.data.deadlineAt)) examState.endTime = res.data.deadlineAt;
       try { sessionStorage.setItem('CBT_EXAM_DEADLINE', JSON.stringify({sessionToken,endTime:examState.endTime})); } catch (error) {}
       
       examState.currentIndex = 0;
@@ -218,6 +219,11 @@ function startExamData() {
     button.disabled = false;
     button.textContent = label;
   });
+}
+
+function studentAnswerStorageKey(prefix) {
+  const student = AppStore.user.data;
+  return prefix + student.nisn + (student.examId ? '_' + student.examId : '');
 }
 
 function setupAntiCheat() {
@@ -347,7 +353,7 @@ function startTimer() {
   
   let warn10Triggered = false;
   let warn5Triggered = false;
-  const autoSaveDelay = () => 300000 + Math.random() * 120000;
+  const autoSaveDelay = () => (APP_GLOBAL_CONFIG.autosaveIntervalMs || 300000) + Math.random() * 120000;
   let nextAutoSave = Date.now() + autoSaveDelay();
   let autoSavePending = false;
   let lastSyncedAnswers;
@@ -912,7 +918,7 @@ function toggleRagu() {
     delete examState.ragu[soal.id];
   }
   
-  localStorage.setItem('CBT_RAGU_' + AppStore.user.data.nisn, JSON.stringify(examState.ragu));
+  localStorage.setItem(studentAnswerStorageKey('CBT_RAGU_'), JSON.stringify(examState.ragu));
   renderPalette();
 }
 
@@ -926,7 +932,7 @@ function saveAnswer(soalId, ans) {
   } else {
     examState.jawaban[soalId] = ans;
   }
-  localStorage.setItem('CBT_ANSWERS_' + AppStore.user.data.nisn, JSON.stringify(examState.jawaban));
+  localStorage.setItem(studentAnswerStorageKey('CBT_ANSWERS_'), JSON.stringify(examState.jawaban));
   renderPalette(); 
 }
 
@@ -1024,8 +1030,8 @@ function forceSubmit(reason, pending) {
     api.call('submitUjian', nisn, submission.answers, submission.log, submission.questionOrder, {silent: true})
       .then(res => {
         if (res.success) {
-            localStorage.removeItem('CBT_ANSWERS_' + nisn);
-            localStorage.removeItem('CBT_RAGU_' + nisn);
+            localStorage.removeItem(studentAnswerStorageKey('CBT_ANSWERS_'));
+            localStorage.removeItem(studentAnswerStorageKey('CBT_RAGU_'));
             try {
               sessionStorage.removeItem('CBT_PENDING_SUBMISSION');
               sessionStorage.removeItem('CBT_EXAM_DEADLINE');
