@@ -16,6 +16,8 @@ reports/portal-58-schools.zip
 /public-admin/
 /reports/demo-ui-debug.png
 /.playwright-mcp/
+/.wrangler/
+/dist/student-backup/
 /cloudflare-pilot/generated/
 /cloudflare-pilot/.wrangler/
 /cloudflare-pilot/.dev.vars

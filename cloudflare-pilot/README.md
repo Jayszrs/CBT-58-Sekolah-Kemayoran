@@ -10,6 +10,8 @@ Pilot ini memakai akun dan soal sintetis. Jadwal dan data siswa aktif tetap bera
 
 Akun `siswa` tersedia pada simulasi yang dibuka 8 Desember 2026. Login diuji di semua 60 sekolah, termasuk melalui Chrome di SDN Kemayoran 01. Sesi verifikasi ditutup setelah uji, sehingga akun bisa digunakan kembali pada simulasi tersebut.
 
+Pembersihan 8 Desember menyisakan akun `siswa` per sekolah untuk simulasi dan menghapus sesi uji serta akun sintetis lainnya. Portal cadangan untuk siswa resmi berada pada [direktori terpisah](https://cbt-student-backup.cbt58-kemayoran-7e1b3e.workers.dev/) yang mengarahkan ke Google Apps Script.
+
 ## Verifikasi dengan Node.js 22.16+
 
 ```sh

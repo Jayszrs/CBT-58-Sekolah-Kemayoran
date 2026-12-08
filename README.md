@@ -32,6 +32,8 @@ URL aktual ada di `config/schools.json`, tab MASTER SEKOLAH dan DEPLOY & URL. `r
 
 Siswa dapat memilih sekolah di portal ujian bersama Google Apps Script. Halaman tersebut membuka tautan web app sekolah secara langsung. URL portal tercatat sebagai `student_portal_url` di `config/central-admin.json`.
 
+[Portal cadangan siswa](https://cbt-student-backup.cbt58-kemayoran-7e1b3e.workers.dev/) menyediakan direktori statis 60 sekolah jika halaman direktori Apps Script sulit dibuka. Login, soal, dan jawaban tetap diproses melalui web app resmi tiap sekolah. Untuk menyediakan direktori yang sama di hosting web lain, jalankan `node scripts/build-student-backup.mjs` lalu unggah `dist/student-backup/index.html` ke folder publik hosting. Pada InfinityFree foldernya `htdocs`. Gunakan URL HTTPS.
+
 1. Buka URL Web App sekolah. Halaman siswa tersedia tanpa login Google.
 2. Pemilik menyelesaikan otorisasi Google aplikasi, termasuk izin Firebase dan email, sebelum operasional. Siswa tidak memberi izin Google.
 3. Halaman siswa menampilkan nama dan palet sekolah. Ujian masih tidak aktif sampai admin menyiapkannya.
