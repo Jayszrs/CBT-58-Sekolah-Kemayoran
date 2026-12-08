@@ -10,17 +10,21 @@ const schools = schoolPublicRecords([
   ...JSON.parse(read('config/schools.json')),
   ...JSON.parse(read('config/direct-school-deployments.json'))
 ], '').sort((a, b) => a.code.localeCompare(b.code));
+if (schools.length !== 60 || schools.some((school, index) =>
+  school.code !== `SCH-${String(index + 1).padStart(3, '0')}` || school.id !== school.code.replace('-', ''))) {
+  throw Error('Direktori memerlukan kode sekolah SCH-001 hingga SCH-060.');
+}
 const routes = new Set(schools.map(school => school.backend));
-if (schools.length !== 60 || routes.size !== 60 || new Set(schools.map(school => school.code)).size !== 60 || schools.some(school =>
-  !/^SCH-\d{3}$/.test(school.code) ||
-  !/^https:\/\/script\.google\.com\/(?:a\/~\/)?macros\/s\/[\w-]+\/exec$/.test(school.backend))) {
+if (!infinityfree && (routes.size !== 60 || schools.some(school =>
+  !/^https:\/\/script\.google\.com\/(?:a\/~\/)?macros\/s\/[\w-]+\/exec$/.test(school.backend)))) {
   throw Error('Direktori cadangan memerlukan 60 tautan Apps Script sekolah yang unik dan valid.');
 }
 
 const entities = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'};
 const escape = value => value.replace(/[&<>"]/g, char => entities[char]);
+const phpSchoolUrl = school => `/cbt-php/portal.php?s=${school.id}`;
 const links = schools.map(school => {
-  const href = infinityfree ? `sekolah/${school.code.toLowerCase()}.html` : school.backend;
+  const href = infinityfree ? phpSchoolUrl(school) : school.backend;
   return `      <li><a href="${href}" referrerpolicy="no-referrer"><span>${escape(school.name)}</span><small>${school.code}</small></a></li>`;
 }).join('\n');
 const template = read('admin-central/StudentPortal.html').replaceAll('\r\n', '\n');
@@ -50,13 +54,14 @@ if (infinityfree) {
   const cssHash = createHash('sha256').update(css).digest('base64');
   for (const school of schools) {
     const name = escape(school.name);
-    const url = school.backend.replace('/a/~/macros/', '/macros/');
+    const url = phpSchoolUrl(school);
     const schoolPage = `<!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
+  <meta http-equiv="refresh" content="0;url=${url}">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-${cssHash}'; base-uri 'none'; form-action 'none'">
   <title>Portal Ujian | ${name}</title>
   <style>${css}</style>
@@ -66,8 +71,7 @@ if (infinityfree) {
     <p><a href="../index.html">Daftar sekolah</a></p>
     <h1>${name}</h1>
     <p>${school.code} · Portal cadangan siswa</p>
-    <p>Gunakan akun siswa yang sudah terdaftar di portal ujian resmi sekolah.</p>
-    <a class="login" href="${url}" referrerpolicy="no-referrer">Buka login ujian resmi</a>
+    <a class="login" href="${url}" referrerpolicy="no-referrer">Buka portal ujian siswa</a>
   </main>
 </body>
 </html>
