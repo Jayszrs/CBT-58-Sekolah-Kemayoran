@@ -70,6 +70,20 @@ Pilih `dimazunj1@gmail.com` pada kedua login untuk contoh AKUN-02. Gunakan email
 
 `sync-school-config.mjs` membaca snapshot lokal, bukan mengambil perubahan live secara otomatis. Perbarui snapshot dari spreadsheet sebelum menyinkronkan perubahan nama/email/palet berikutnya. Jangan mengganti email kosong dengan email rekaan.
 
+## Rilis perbaikan sesi siswa
+
+Halaman otorisasi lokal memakai akun pemilik Google yang tercantum untuk tiap sekolah. Sambungkan satu akun, tunggu status **Login sesuai**, lalu lanjutkan ke akun berikutnya. SCH-019 berada di AKUN-04 bersama SCH-016 sampai SCH-020.
+
+```powershell
+node scripts/owner-login-portal.mjs
+node scripts/deploy-student-resilience.mjs --from b41652e --to 0ec4b9a AKUN-04
+node scripts/deploy-student-resilience.mjs --from b41652e --to 0ec4b9a --apply --watch --commit-report reports/rollout-ketahanan-sesi-2026-12-08.csv all
+```
+
+Buka halaman otorisasi di `http://127.0.0.1:8768/`. Perintah kedua memeriksa target yang dipilih. Perintah ketiga merilis revisi Git yang dipilih ke akun yang terotorisasi, menunggu akun lainnya, dan membuat commit lokal khusus laporan per kelompok akun yang terverifikasi. Alur ini mempertahankan URL deployment sekolah dan memeriksa draft Apps Script sebelum mengunggah source. SCH-059 dan SCH-060 tercatat pada `config/direct-school-deployments.json` sebagai deployment langsung.
+
+Pembaruan antarmuka portal bersama diterbitkan terpisah melalui akses editor Sites.
+
 ## Verifikasi dan batas saat ini
 
 - 58 sekolah dan pembagian 5 sekolah/akun telah divalidasi.
