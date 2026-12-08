@@ -17,7 +17,12 @@ function schoolPublicApi_(event) {
       submitUjian: submitUjian, getImageBase64: getImageBase64, getMultipleImageBase64: getMultipleImageBase64
     };
     if (!Object.prototype.hasOwnProperty.call(methods, input.method)) throw Error('Operasi sekolah tidak tersedia.');
-    return schoolApiJson_({ok: true, result: methods[input.method].apply(null, input.args)});
+    var result = methods[input.method].apply(null, input.args);
+    // Klien portal versi lama keluar ke login jika startUjian mengembalikan kegagalan biasa.
+    if (input.method === 'startUjian' && result && result.retryable) {
+      return schoolApiJson_({ok: false, retryable: true, error: result.message});
+    }
+    return schoolApiJson_({ok: true, result: result});
   } catch (error) { return schoolApiJson_({ok: false, error: String(error.message || 'Permintaan gagal.')}); }
 }
 

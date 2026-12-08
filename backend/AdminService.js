@@ -415,6 +415,7 @@ function importSiswa_(dataArray) {
 
     CacheService.getScriptCache().remove('DATA_SISWA');
     CacheService.getScriptCache().remove('GLOBAL_CONFIG_CACHE');
+    CacheService.getScriptCache().remove('ACTIVE_EXAM_CONFIGURATION');
 
     return {
       success: true,
@@ -710,6 +711,7 @@ function setUjianConfig_(c) {
   }
 
   CacheService.getScriptCache().remove('GLOBAL_CONFIG_CACHE');
+  CacheService.getScriptCache().remove('ACTIVE_EXAM_CONFIGURATION');
 
   return { success: true, config: getUjianConfig_() };
 }

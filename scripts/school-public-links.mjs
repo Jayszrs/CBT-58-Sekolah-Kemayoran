@@ -14,8 +14,11 @@ if(process.argv[1]?.endsWith('school-public-links.mjs')){
   const site=JSON.parse(fs.readFileSync(new URL('../config/public-admin-site.json',import.meta.url)));
   const verifiedPath=new URL('../reports/school-public-backends.json',import.meta.url);
   const verified=fs.existsSync(verifiedPath)?JSON.parse(fs.readFileSync(verifiedPath)):null;
-  const enabled=new Set((verified?.passed?verified:JSON.parse(fs.readFileSync(new URL('../reports/central-admin-live-qa.json',import.meta.url)))).schools.map(s=>s.school.replace('-','')));
+  const linksPath=new URL('../config/public-school-links.json',import.meta.url);
+  const current=fs.existsSync(linksPath)?JSON.parse(fs.readFileSync(linksPath)):[];
+  const enabled=new Set(current.filter(s=>s.enabled).map(s=>s.id));
+  if(verified?.passed) for(const s of verified.schools) enabled.add(s.school.replace('-',''));
   const records=schoolPublicRecords(schools,site.public_url,enabled);
-  fs.writeFileSync(new URL('../config/public-school-links.json',import.meta.url),JSON.stringify(records,null,2)+'\n');
+  fs.writeFileSync(linksPath,JSON.stringify(records,null,2)+'\n');
   console.log('Tautan sekolah bernama dibuat: '+records.length);
 }

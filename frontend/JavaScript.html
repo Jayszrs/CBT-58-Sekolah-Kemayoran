@@ -154,6 +154,7 @@
 
   const api = {
     call: function (serverFunction, ...args) {
+      const requestingUser = AppStore.user;
 
       const isSilent = args.length > 0 && typeof args[args.length - 1] === 'object' && args[args.length - 1] !== null && args[args.length - 1].silent === true;
 
@@ -171,13 +172,15 @@
           .withSuccessHandler((result) => {
             if (!isSilent) hideLoading();
             if (result && result.sessionExpired) {
-              const role = AppStore.user && AppStore.user.role;
-              if (typeof examState !== 'undefined' && examState.timerInterval) clearInterval(examState.timerInterval);
-              AppStore.user = null;
-              localStorage.removeItem('CBT_SESSION');
-              navigateTo(role === 'admin' ? 'admin-login' : 'student-login');
-              showToast(result.message, 'error');
-              reject(new Error(result.message));
+              const finishingExam = serverFunction === 'pingSimpanJawaban' && typeof examState !== 'undefined' && examState.submitting;
+              if (requestingUser && AppStore.user === requestingUser && !finishingExam) {
+                if (typeof examState !== 'undefined' && examState.timerInterval) clearInterval(examState.timerInterval);
+                AppStore.user = null;
+                localStorage.removeItem('CBT_SESSION');
+                navigateTo(requestingUser.role === 'admin' ? 'admin-login' : 'student-login');
+                showToast(result.message, 'error');
+              }
+              reject(Object.assign(new Error(result.message), {sessionExpired: true}));
               return;
             }
             resolve(result);
@@ -194,6 +197,22 @@
       });
     }
   };
+
+  async function callStudentWithRetry(method, args, onRetry) {
+    const maxAttempts = 3;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const result = await api.call(method, ...args, {silent: true});
+        if (!result.retryable || attempt === maxAttempts) return result;
+      } catch (error) {
+        const temporary = error.retryable ?? /too many|quota|try again|temporar|timed?\s*out|network|busy|sedang sibuk/i.test(error.message || '');
+        if (!temporary || error.sessionExpired || attempt === maxAttempts) throw error;
+      }
+      onRetry();
+      const delay = attempt * 2000 + Math.floor(Math.random() * attempt * 3000);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
 
   document.addEventListener('DOMContentLoaded', () => {
     

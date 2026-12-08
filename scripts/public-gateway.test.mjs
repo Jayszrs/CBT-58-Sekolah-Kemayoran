@@ -21,6 +21,36 @@ test('school pages stay on the public host and isolate browser storage by school
  assert.equal(html.includes('</script><script>injected</script>'),false);assert.match(html,/\\u003c\/script/);
 });
 
+test('student pages use cached public config and render even if Apps Script is unavailable', async () => {
+  const school = records.find(s=>s.id==='SCH051');
+  const location = 'https://panel.test/sekolah/'+school.slug;
+  const entries = new Map();
+  const cache = {
+    match: async key => entries.get(key.url)?.clone(),
+    put: async (key, value) => entries.set(key.url, value.clone())
+  };
+  let upstreamCalls = 0;
+  const options = {publicConfigCache:cache,upstreamFetch:async ()=>{
+    upstreamCalls++;
+    return Response.json({ok:true,result:{config:{schoolId:school.id,nama_ujian:'CACHED EXAM'},centralLogin:{token:'must-not-leak'}}});
+  }};
+  for (let index=0; index<2; index++) {
+    const response = await handleRequest(new Request(location),options);
+    const body = await response.text();
+    assert.equal(response.status,200);
+    assert.match(body,/CACHED EXAM/);
+    assert.doesNotMatch(body,/must-not-leak/);
+  }
+  assert.equal(upstreamCalls,1);
+  options.upstreamFetch = async ()=>new Response('Unavailable',{status:503});
+  entries.clear();
+  const fallback = await handleRequest(new Request(location),options);
+  assert.equal(fallback.status,200);
+  assert.match(await fallback.text(),/btn-student-login/);
+  const protectedPage = await handleRequest(new Request(location+'?admin=1&central_ticket=example'),options);
+  assert.equal(protectedPage.status,503);
+});
+
 test('Kelola returns a named public school URL instead of a Google page',async()=>{
  const school=records.find(s=>s.id==='SCH051');
  const r=await handleRequest(new Request('https://panel.test/api/central',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method:'centralOpenSchool',args:['session',school.code]})}),{

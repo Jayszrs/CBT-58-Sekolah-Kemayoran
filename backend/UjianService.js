@@ -1,21 +1,16 @@
 class ExamDeliveryService {
-  constructor() {
-    this.spreadsheetInstance = getOrCreateSpreadsheet_();
-    this.configurationSheet = this.spreadsheetInstance.getSheetByName('Config');
-  }
-
   retrieveQuestionsForStudent(subjectFilterString, packageIdString) {
     
-    let allQuestionsArray = getAllSoal_(!!packageIdString);
+    let allQuestionsArray = getAllSoal_();
     
     if (packageIdString && packageIdString !== '' && packageIdString !== 'undefined') {
-      const allPackages = getAllPaketSoal_(true);
+      const allPackages = getAllPaketSoal_();
       const targetPackage = allPackages.find(p => String(p.id_paket) === String(packageIdString));
       
       if (targetPackage && targetPackage.soal_ids) {
         
-        const packageSoalIds = targetPackage.soal_ids.map(id => String(id));
-        allQuestionsArray = allQuestionsArray.filter(q => packageSoalIds.includes(String(q.id)));
+        const packageSoalIds = new Set(targetPackage.soal_ids.map(String));
+        allQuestionsArray = allQuestionsArray.filter(q => packageSoalIds.has(String(q.id)));
       }
     } else if (subjectFilterString && subjectFilterString !== '' && subjectFilterString !== 'undefined') {
       allQuestionsArray = allQuestionsArray.filter(function (questionObject) {
@@ -40,13 +35,8 @@ class ExamDeliveryService {
     return formattedStudentQuestionsArray;
   }
 
-  executeExamStart(nisnString) {
-    const studentAuthenticationManagerInstance = new StudentAuthenticationService();
-    if (!studentAuthenticationManagerInstance.verifySession(nisnString)) {
-      return { success: false, message: 'Sesi tidak valid.' };
-    }
-
-    const configurationDataMatrix = this.configurationSheet.getDataRange().getValues();
+  executeExamStart() {
+    const configurationDataMatrix = Object.entries(getActiveExamConfiguration_());
 
     let examDurationMinutes = 60;
     let isQuestionRandomized = false;
@@ -127,12 +117,6 @@ class ExamAutoSaveService {
         return { success: false, message: 'Data autosave tidak lengkap.' };
       }
 
-      // Hanya sesi ujian yang masih aktif yang boleh mengirim autosave.
-      const sessionResponse = this.firebaseDatabaseInstance.readData('sesi_siswa/' + normalizedNisn);
-      if (!sessionResponse.success || !sessionResponse.data || sessionResponse.data.status !== 'Aktif') {
-        return { success: false, message: 'Sesi ujian tidak aktif.' };
-      }
-
       const currentServerTimeMilliseconds = new Date().getTime();
       const memoryCacheKeyString = 'AUTOSAVE_' + normalizedNisn;
       const throttleCacheKeyString = 'LAST_FIREBASE_SAVE_' + normalizedNisn;
@@ -171,34 +155,36 @@ class ExamAutoSaveService {
 class ExamSubmissionService {
   constructor() {
     this.firebaseDatabaseInstance = new FirebaseDatabaseService();
-    this.spreadsheetInstance = getOrCreateSpreadsheet_();
-    this.configurationSheet = this.spreadsheetInstance.getSheetByName('Config');
     this.scriptCacheMemory = CacheService.getScriptCache();
   }
 
-  fetchActiveConfiguration() {
-    const cachedConfigString = this.scriptCacheMemory.get('GLOBAL_CONFIG_CACHE');
-    if (cachedConfigString) {
-      return JSON.parse(cachedConfigString);
+  finishSession_(studentSession) {
+    if (studentSession.session.status !== 'Aktif') return;
+    const result = this.firebaseDatabaseInstance.writeData('sesi_siswa/' + studentSession.id,
+      {...studentSession.session, status: 'Selesai'}, studentSession.etag);
+    if (result.success) {
+      this.firebaseDatabaseInstance.writeData('autosave_jawaban_berjalan/' + studentSession.id, null);
+      this.scriptCacheMemory.remove('AUTOSAVE_' + studentSession.id);
+      this.scriptCacheMemory.remove('LAST_FIREBASE_SAVE_' + studentSession.id);
     }
-
-    const configData = {};
-    const dataMatrix = this.configurationSheet.getDataRange().getValues();
-    for (let index = 0; index < dataMatrix.length; index++) {
-      configData[dataMatrix[index][0]] = dataMatrix[index][1];
-    }
-
-    this.scriptCacheMemory.put('GLOBAL_CONFIG_CACHE', JSON.stringify(configData), 21600);
-    return configData;
   }
 
-  executeFinalSubmission(nisnString, rawAnswerJsonString, violationLogString, rawQuestionOrderJsonString) {
-    const studentAuthenticationManagerInstance = new StudentAuthenticationService();
-    if (!studentAuthenticationManagerInstance.verifySession(nisnString)) {
-      return { success: false, message: 'Sesi tidak valid.' };
+  executeFinalSubmission(nisn, sessionToken, rawAnswerJsonString, violationLogString, rawQuestionOrderJsonString) {
+    const studentSession = getStudentSession_(nisn, sessionToken, this.firebaseDatabaseInstance, true);
+    if (studentSession.error) return studentSession.error;
+    const nisnString = studentSession.id;
+    const finalPath = 'rekapan_hasil_ujian/' + nisnString;
+    const prior = this.firebaseDatabaseInstance.readData(finalPath, true);
+    if (!prior.success || !prior.etag) return studentServiceUnavailable_();
+    const receiptForSession = record => record?.submission_credential_hash === studentSession.session.credential_hash
+      ? record.submission_receipt : null;
+    const priorReceipt = receiptForSession(prior.data);
+    if (priorReceipt) {
+      this.finishSession_(studentSession);
+      return priorReceipt;
     }
+    if (studentSession.session.status === 'Selesai') return invalidStudentSession_();
 
-    let questionBankArray = getAllSoal_();
     let parsedStudentAnswersObject = {};
 
     try {
@@ -207,7 +193,8 @@ class ExamSubmissionService {
       return { success: false, message: 'Format jawaban tidak valid.' };
     }
 
-    const activeConfiguration = this.fetchActiveConfiguration();
+    let questionBankArray = getAllSoal_();
+    const activeConfiguration = getActiveExamConfiguration_();
 
     if (activeConfiguration && activeConfiguration.paket_ujian) {
       const allPackages = getAllPaketSoal_();
@@ -246,10 +233,16 @@ class ExamSubmissionService {
 
     const timestampFormatString = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss');
     const finalViolationLogString = violationLogString || 'Aman';
-
-    try {
-      const targetFinalFirebasePathString = 'rekapan_hasil_ujian/' + nisnString;
-      const finalFirebasePayloadObject = {
+    const receipt = {
+      success: true,
+      message: 'Ujian berhasil diselesaikan.',
+      butuhKoreksiEsai: gradingResultObject.butuhKoreksiEsai,
+      nilaiAkhir: gradingResultObject.nilaiAkhir,
+      skorObjektif: gradingResultObject.skorObjektif,
+      totalSoal: questionBankArray.length
+    };
+    const finalFirebasePayloadObject = {
+        ...prior.data,
         waktu_submit: timestampFormatString,
         nisn_siswa: nisnString,
         jawaban_lengkap: rawAnswerJsonString,
@@ -259,23 +252,19 @@ class ExamSubmissionService {
         detail_skor: gradingResultObject.detailSkor || {},
         status_koreksi: correctionStatusString,
         log_pelanggaran: finalViolationLogString,
-        mata_pelajaran: activeSubjectValueString
-      };
+        mata_pelajaran: activeSubjectValueString,
+        submission_credential_hash: studentSession.session.credential_hash,
+        submission_receipt: receipt
+    };
 
-      const durableSave = this.firebaseDatabaseInstance.patchData(targetFinalFirebasePathString, finalFirebasePayloadObject);
-      if (!durableSave.success) return {success:false,message:'Jawaban belum tersimpan di server. Silakan kirim ulang.'};
-      this.firebaseDatabaseInstance.writeData('autosave_jawaban_berjalan/' + nisnString, null);
-      
-      
-      this.firebaseDatabaseInstance.patchData('sesi_siswa/' + nisnString, { status: 'Selesai' });
-
-      this.scriptCacheMemory.remove('AUTOSAVE_' + nisnString);
-      this.scriptCacheMemory.remove('LAST_FIREBASE_SAVE_' + nisnString);
-
-      console.log('Log Keamanan: Data ujian akhir berhasil diunggah ke Firebase untuk NISN: ' + nisnString);
-    } catch (systemError) {
-      console.error('Kritis: Gagal mencadangkan ujian akhir ke Firebase. Detail: ' + systemError.message);
+    const durableSave = this.firebaseDatabaseInstance.writeData(finalPath, finalFirebasePayloadObject, prior.etag);
+    if (!durableSave.success) {
+      const concurrentReceipt = durableSave.conflict && receiptForSession(durableSave.data);
+      if (!concurrentReceipt) return studentServiceUnavailable_();
+      this.finishSession_(studentSession);
+      return concurrentReceipt;
     }
+    this.finishSession_(studentSession);
 
     let submissionRetryCount = 0;
     let isSheetWriteSuccessful = false;
@@ -286,7 +275,8 @@ class ExamSubmissionService {
       try {
         systemDatabaseLock.waitLock(1500);
 
-        const responseDatabaseSheet = this.spreadsheetInstance.getSheetByName('Respon_Jawaban');
+        const spreadsheet = getOrCreateSpreadsheet_();
+        const responseDatabaseSheet = spreadsheet.getSheetByName('Respon_Jawaban');
         const responseRow = responseDatabaseSheet.getLastRow() + 1;
         responseDatabaseSheet.getRange(responseRow, 2).setNumberFormat('@');
         responseDatabaseSheet.getRange(responseRow, 1, 1, 10).setValues([[
@@ -302,7 +292,7 @@ class ExamSubmissionService {
           activeSubjectValueString
         ]]);
 
-        const studentDataSheet = this.spreadsheetInstance.getSheetByName('Data_Siswa');
+        const studentDataSheet = spreadsheet.getSheetByName('Data_Siswa');
         
         const targetStudentCellObject = studentDataSheet.createTextFinder(nisnString).matchEntireCell(true).findNext();
         if (targetStudentCellObject) {
@@ -315,14 +305,7 @@ class ExamSubmissionService {
         isSheetWriteSuccessful = true;
         console.log('Log Keamanan: Transaksi penyelesaian ujian di Sheets berhasil untuk NISN: ' + nisnString);
 
-        return {
-          success: true,
-          message: 'Ujian berhasil diselesaikan.',
-          butuhKoreksiEsai: gradingResultObject.butuhKoreksiEsai,
-          nilaiAkhir: gradingResultObject.nilaiAkhir,
-          skorObjektif: gradingResultObject.skorObjektif,
-          totalSoal: questionBankArray.length
-        };
+        return receipt;
       } catch (lockError) {
         submissionRetryCount++;
         console.error('Peringatan: Antrean Sheets penuh, melepaskan koneksi untuk performa server. Detail: ' + lockError.message);
@@ -332,12 +315,8 @@ class ExamSubmissionService {
     }
 
     return {
-      success: true,
-      message: 'Server Sheets sedang padat. Namun jangan khawatir, jawaban Anda telah BERHASIL tersimpan dengan aman di server utama Firebase kami.',
-      butuhKoreksiEsai: gradingResultObject.butuhKoreksiEsai,
-      nilaiAkhir: gradingResultObject.nilaiAkhir,
-      skorObjektif: gradingResultObject.skorObjektif,
-      totalSoal: questionBankArray.length
+      ...receipt,
+      message: 'Jawaban berhasil tersimpan. Sinkronisasi ke spreadsheet masih tertunda.'
     };
   }
 }
@@ -348,23 +327,24 @@ function getSoalForStudent_(mapelFilter, packageId) {
 }
 
 function startUjian(nisn, sessionToken) {
-  if (!verifyStudentCredential_(nisn, sessionToken)) return invalidStudentSession_();
+  const sessionError = checkStudentCredential_(nisn, sessionToken);
+  if (sessionError) return sessionError;
   const examDeliveryManagerInstance = new ExamDeliveryService();
-  return examDeliveryManagerInstance.executeExamStart(nisn);
+  return examDeliveryManagerInstance.executeExamStart();
 }
 
 function pingSimpanJawaban(nisn, jawabanJson, sessionToken) {
-  if (!verifyStudentCredential_(nisn, sessionToken)) return invalidStudentSession_();
+  const sessionError = checkStudentCredential_(nisn, sessionToken);
+  if (sessionError) return sessionError;
   if (typeof jawabanJson !== 'string' || jawabanJson.length > 200000) return {success:false,message:'Ukuran jawaban tidak valid.'};
   const examAutoSaveManagerInstance = new ExamAutoSaveService();
   return examAutoSaveManagerInstance.executeTemporarySave(nisn, jawabanJson);
 }
 
 function submitUjian(nisn, jawabanJson, logPelanggaran, urutanSoalJson, sessionToken) {
-  if (!verifyStudentCredential_(nisn, sessionToken)) return invalidStudentSession_();
   if (typeof jawabanJson !== 'string' || jawabanJson.length > 200000 || String(logPelanggaran || '').length > 20000 || String(urutanSoalJson || '').length > 50000) return {success:false,message:'Ukuran kiriman ujian tidak valid.'};
   const examSubmissionManagerInstance = new ExamSubmissionService();
-  return examSubmissionManagerInstance.executeFinalSubmission(nisn, jawabanJson, logPelanggaran, urutanSoalJson);
+  return examSubmissionManagerInstance.executeFinalSubmission(nisn, sessionToken, jawabanJson, logPelanggaran, urutanSoalJson);
 }
 
 function getServerTime() {

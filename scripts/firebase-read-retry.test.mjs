@@ -5,3 +5,28 @@ test('a transient Firebase read recovers without dropping an active session',()=
 test('network read errors retry with a fixed upper limit',()=>{const s=scenario('get',['network','network','network']);assert.equal(s.result.success,false);assert.equal(s.calls(),3);assert.equal(s.sleeps(),2);});
 test('permission denial is not retried',()=>{const s=scenario('get',[403,200]);assert.equal(s.result.success,false);assert.equal(s.calls(),1);});
 test('writes are not repeated after an ambiguous server failure',()=>{const s=scenario('patch',[503,200]);assert.equal(s.result.success,false);assert.equal(s.calls(),1);});
+
+test('conditional writes preserve the active record when another request already changed it', () => {
+  const requests = [];
+  const context = vm.createContext({
+    console,
+    CacheService: {getScriptCache: () => ({get: () => 'test-token'})},
+    PropertiesService: {getScriptProperties: () => ({getProperty: () => ''})},
+    getSchoolMetadata_: () => ({schoolId:'SCH001',firebaseDatabaseUrl:'https://example.invalid'}),
+    UrlFetchApp: {fetch: (_, options) => {
+      requests.push(options);
+      return options.method === 'get'
+        ? {getResponseCode: () => 200, getContentText: () => 'null', getHeaders: () => ({ETag:'null_etag'})}
+        : {getResponseCode: () => 412, getContentText: () => '{"status":"Aktif"}'};
+    }}
+  });
+  vm.runInContext(source+'\nthis.service = new FirebaseDatabaseService();',context);
+  const initial = context.service.readData('sesi_siswa/synthetic', true);
+  assert.equal(initial.etag,'null_etag');
+  const result = context.service.writeData('sesi_siswa/synthetic',{status:'Aktif'},initial.etag);
+  assert.equal(result.conflict,true);
+  assert.equal(result.data.status,'Aktif');
+  assert.equal(requests.length,2);
+  assert.equal(requests[0].headers['X-Firebase-ETag'],'true');
+  assert.equal(requests[1].headers['If-Match'],'null_etag');
+});

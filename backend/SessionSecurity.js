@@ -13,13 +13,28 @@ function newOpaqueCredential_() {
   return Utilities.getUuid() + Utilities.getUuid();
 }
 
-function verifyStudentCredential_(nisn, token) {
+function getStudentSession_(nisn, token, firebase, includeCompleted = false) {
   const id = normalizeStudentId_(nisn);
-  if (!id || typeof token !== 'string' || !/^[0-9a-f-]{72}$/i.test(token)) return false;
-  const response = new FirebaseDatabaseService().readData('sesi_siswa/' + id);
-  const session = response.success && response.data;
-  return !!session && session.status === 'Aktif' && Number(session.auth_expiry) > Date.now() &&
+  if (!id || typeof token !== 'string' || !/^[0-9a-f-]{72}$/i.test(token)) return {error: invalidStudentSession_()};
+  const response = (firebase || new FirebaseDatabaseService()).readData('sesi_siswa/' + id, includeCompleted);
+  if (!response.success || (includeCompleted && !response.etag)) return {error: studentServiceUnavailable_()};
+  const session = response.data;
+  const valid = session && (session.status === 'Aktif' || (includeCompleted && session.status === 'Selesai')) &&
+    Number(session.auth_expiry) > Date.now() &&
     session.school_id === getSchoolMetadata_().schoolId && session.credential_hash === credentialHash_(token);
+  return valid ? {id, session, etag: response.etag} : {error: invalidStudentSession_()};
+}
+
+function checkStudentCredential_(nisn, token) {
+  return getStudentSession_(nisn, token).error || null;
+}
+
+function verifyStudentCredential_(nisn, token) {
+  return !checkStudentCredential_(nisn, token);
+}
+
+function studentServiceUnavailable_() {
+  return { success: false, retryable: true, message: 'Server ujian sedang sibuk. Silakan coba lagi sebentar.' };
 }
 
 function invalidStudentSession_() {

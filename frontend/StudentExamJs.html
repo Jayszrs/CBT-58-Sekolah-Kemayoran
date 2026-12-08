@@ -94,6 +94,7 @@ function initStudentExam() {
     ragu: {},
     currentIndex: 0,
     endTime: null,
+    started: false,
     violations: 0,
     timerInterval: null,
     pendingViolation: null
@@ -103,13 +104,23 @@ function initStudentExam() {
   const mobileStudent = document.getElementById('mobile-card-student-name');
   if (mobileStudent) mobileStudent.innerText = `${decodeDisplayText(AppStore.user.data.nama)} (${decodeDisplayText(AppStore.user.data.kelas)})`;
   document.getElementById('fs-overlay').style.display = 'flex';
-  
-  setupAntiCheat();
+
+  let pending;
+  try { pending = JSON.parse(sessionStorage.getItem('CBT_PENDING_SUBMISSION')); } catch (error) {}
+  if (pending?.sessionToken === AppStore.user.data.sessionToken && pending.nisn === AppStore.user.data.nisn) {
+    const button = document.querySelector('#fs-overlay button');
+    button.textContent = 'Kirim ulang jawaban';
+    button.onclick = () => forceSubmit(pending.reason, pending);
+    forceSubmit(pending.reason, pending);
+    return;
+  }
+
 }
 
 function enterFullscreen() {
+  if (document.querySelector('#fs-overlay button').disabled) return;
   let elem = document.documentElement;
-  if (elem.requestFullscreen) {
+  if (!document.fullscreenElement && elem.requestFullscreen) {
     elem.requestFullscreen();
   } else if (elem.webkitRequestFullscreen) {
     elem.webkitRequestFullscreen();
@@ -117,13 +128,24 @@ function enterFullscreen() {
     elem.msRequestFullscreen();
   }
   
-  document.getElementById('fs-overlay').style.display = 'none';
-  
+  if (examState.started) {
+    document.getElementById('fs-overlay').style.display = 'none';
+    return;
+  }
   startExamData();
 }
 
 function startExamData() {
-  api.call('startUjian', AppStore.user.data.nisn).then(res => {
+  const overlay = document.getElementById('fs-overlay');
+  const button = overlay.querySelector('button');
+  const label = button.textContent;
+  const openingExam = examState;
+  button.disabled = true;
+  button.textContent = 'Memuat soal…';
+  callStudentWithRetry('startUjian', [AppStore.user.data.nisn], () => {
+    button.textContent = 'Server sibuk, memuat ulang soal…';
+  }).then(res => {
+    if (AppStore.activeComponent !== 'student-exam' || openingExam !== examState) return;
     if (res.success) {
       if (res.data.namaUjian) {
         document.getElementById('exam-name').innerText = `| ${res.data.namaUjian}`;
@@ -171,16 +193,30 @@ function startExamData() {
         examState.ragu = {};
       }
       
-      examState.endTime = res.data.serverTime + (res.data.durasiMenit * 60 * 1000);
+      const sessionToken = AppStore.user.data.sessionToken;
+      let deadline;
+      try { deadline = JSON.parse(sessionStorage.getItem('CBT_EXAM_DEADLINE')); } catch (error) {}
+      examState.endTime = deadline?.sessionToken === sessionToken && Number.isFinite(deadline.endTime)
+        ? deadline.endTime : res.data.serverTime + (res.data.durasiMenit * 60 * 1000);
+      try { sessionStorage.setItem('CBT_EXAM_DEADLINE', JSON.stringify({sessionToken,endTime:examState.endTime})); } catch (error) {}
       
       examState.currentIndex = 0;
       renderPalette();
       renderQuestion();
+      examState.started = true;
+      setupAntiCheat();
       startTimer();
+      overlay.style.display = 'none';
     } else {
       showToast(res.message, 'error');
-      navigateTo('student-login');
     }
+  }).catch(error => {
+    if (!error.sessionExpired && AppStore.activeComponent === 'student-exam' && openingExam === examState) {
+      showToast('Soal belum bisa dimuat. Tekan tombol mulai untuk mencoba lagi.', 'error');
+    }
+  }).finally(() => {
+    button.disabled = false;
+    button.textContent = label;
   });
 }
 
@@ -291,7 +327,7 @@ function handleFullscreenChange() {
 }
 
 function triggerViolation(reason) {
-  if (AppStore.activeComponent !== 'student-exam') return;
+  if (AppStore.activeComponent !== 'student-exam' || !examState.started || examState.submitting) return;
   
   examState.violations++;
   
@@ -311,7 +347,8 @@ function startTimer() {
   
   let warn10Triggered = false;
   let warn5Triggered = false;
-  let lastAutoSave = new Date().getTime();
+  let nextAutoSave = Date.now() + 110000 + Math.random() * 30000;
+  let autoSavePending = false;
   
   examState.timerInterval = setInterval(() => {
     if (AppStore.activeComponent !== 'student-exam') {
@@ -356,13 +393,14 @@ function startTimer() {
       timerElem.classList.add('warning');
     }
     
-    if (now - lastAutoSave >= 120000) {
-      lastAutoSave = now;
-      if (Object.keys(examState.jawaban).length > 0) {
-        api.call('pingSimpanJawaban', AppStore.user.data.nisn, JSON.stringify(examState.jawaban), { silent: true })
-           .then(res => { if(!res.success) console.warn('Auto-save gagal'); })
-           .catch(() => {});
-      }
+    if (now >= nextAutoSave && !autoSavePending && Object.keys(examState.jawaban).length > 0) {
+      autoSavePending = true;
+      nextAutoSave = now + 110000 + Math.random() * 30000;
+      const retrySave = () => { nextAutoSave = Date.now() + 15000 + Math.random() * 15000; };
+      api.call('pingSimpanJawaban', AppStore.user.data.nisn, JSON.stringify(examState.jawaban), {silent: true})
+        .then(res => { if (!res.success) retrySave(); })
+        .catch(error => { if (!error.sessionExpired) retrySave(); })
+        .finally(() => { autoSavePending = false; });
     }
       
   }, 1000);
@@ -945,7 +983,9 @@ function showStudentFinalResult(result, nisn) {
   card.appendChild(end);overlay.appendChild(card);document.body.appendChild(overlay);end.focus();
 }
 
-function forceSubmit(reason) {
+function forceSubmit(reason, pending) {
+  if (examState.submitting) return;
+  examState.submitting = true;
   if (examState.timerInterval) clearInterval(examState.timerInterval);
   
   removeAntiCheat();
@@ -953,9 +993,16 @@ function forceSubmit(reason) {
   showLoading();
   document.querySelector('#global-loading p').innerText = "Menyimpan Hasil Ujian...";
   
-  let log = `${reason} (Pelanggaran: ${examState.violations})`;
-  let jawabanStr = JSON.stringify(examState.jawaban);
-  let nisn = AppStore.user.data.nisn;
+  const nisn = AppStore.user.data.nisn;
+  const submission = pending || {
+    reason, nisn, sessionToken: AppStore.user.data.sessionToken,
+    log: `${reason} (Pelanggaran: ${examState.violations})`,
+    answers: JSON.stringify(examState.jawaban),
+    questionOrder: JSON.stringify(examState.soalList.map(q => String(q.id)))
+  };
+  try { sessionStorage.setItem('CBT_PENDING_SUBMISSION', JSON.stringify(submission)); } catch (error) {}
+  const fullscreenOverlay = document.getElementById('fs-overlay');
+  if (pending) fullscreenOverlay.style.display = 'none';
   
   let attempt = 0;
   let maxRetries = 7; 
@@ -967,11 +1014,15 @@ function forceSubmit(reason) {
       document.querySelector('#global-loading p').innerText = `Menyelaraskan data dengan server (${attempt}/${maxRetries})...`;
     }
 
-    api.call('submitUjian', nisn, jawabanStr, log, JSON.stringify(examState.soalList.map(q => String(q.id))))
+    api.call('submitUjian', nisn, submission.answers, submission.log, submission.questionOrder, {silent: true})
       .then(res => {
         if (res.success) {
             localStorage.removeItem('CBT_ANSWERS_' + nisn);
             localStorage.removeItem('CBT_RAGU_' + nisn);
+            try {
+              sessionStorage.removeItem('CBT_PENDING_SUBMISSION');
+              sessionStorage.removeItem('CBT_EXAM_DEADLINE');
+            } catch (error) {}
             
             if (document.fullscreenElement && document.exitFullscreen) {
               document.exitFullscreen().catch(err => console.log(err));
@@ -981,16 +1032,20 @@ function forceSubmit(reason) {
             // Menunjukkan nilai dari server sesaat setelah pengiriman dinyatakan berhasil.
             showStudentFinalResult(res, nisn);
         } else {
-            
+            if (res.retryable) throw new Error(res.message);
+            examState.submitting = false;
             alert("Gagal: " + res.message);
             hideLoading();
-            if (res.message && res.message.includes('Sesi')) {
-                navigateTo('student-login');
-            }
+            if (pending) fullscreenOverlay.style.display = 'flex';
         }
       })
       .catch(err => {
-        
+        if (err.sessionExpired) {
+          examState.submitting = false;
+          try { sessionStorage.removeItem('CBT_PENDING_SUBMISSION'); } catch (error) {}
+          hideLoading();
+          return;
+        }
         if (attempt < maxRetries) {
           
           
@@ -1008,9 +1063,10 @@ function forceSubmit(reason) {
           
           setTimeout(trySubmit, totalDelayWaitTime);
         } else {
-          
-          alert('Gagal mengirim hasil secara otomatis ke server utama.\n\nJangan khawatir, seluruh jawaban Anda MASIH TERSIMPAN AMAN di perangkat ini. Silakan refresh halaman, login kembali, lalu tekan "Selesai Ujian" sekali lagi.');
+          examState.submitting = false;
+          alert('Server belum mengonfirmasi penerimaan jawaban. Jawaban masih tersimpan di perangkat ini. Silakan coba kirim ulang.');
           hideLoading();
+          if (pending) fullscreenOverlay.style.display = 'flex';
         }
       });
   }

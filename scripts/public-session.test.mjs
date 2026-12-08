@@ -3,16 +3,21 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import {createHash,randomUUID} from 'node:crypto';
+import {createHash,randomBytes,randomUUID} from 'node:crypto';
 const root=path.resolve(import.meta.dirname,'..');
 const read=name=>fs.readFileSync(path.join(root,'backend',name),'utf8');
 
 function fixture() {
   const cache=new Map(),props=new Map(),records=new Map(),writes=[];
+  const firebase = {reads: 0, unavailable: false, dropNextWriteResponse: false, beforeWrite: null};
+  const etagFor = value => JSON.stringify(value ?? null);
   const studentRows=[['student-a','student-b','Kelas 1','student-password-123','Offline']];
   const config=[['ujian_aktif','true'],['token_harian','EXAM-TOKEN'],['durasi_menit','60']];
-  const dataSheet={getLastRow:()=>2,getRange:(row,column,count,width)=>({
-    createTextFinder:value=>({matchEntireCell:()=>({findNext:()=>studentRows.some(r=>r[0]===value)?{getRow:()=>2}:null})}),
+  const dataSheet={getLastRow:()=>studentRows.length+1,getRange:(row,column,count,width)=>({
+    createTextFinder:value=>({matchEntireCell:()=>({findNext:()=>{
+      const index=studentRows.findIndex(r=>r[0]===value);
+      return index<0?null:{getRow:()=>index+2};
+    }})}),
     getValues:()=>[studentRows[row-2].slice(column-1,column-1+(width||1))],
     setValue:value=>{studentRows[row-2][column-1]=value;},
   })};
@@ -22,17 +27,35 @@ function fixture() {
     getOrCreateSpreadsheet_:()=>({getSheetByName:name=>name==='Data_Siswa'?dataSheet:{getDataRange:()=>({getValues:()=>config})}}),
     PropertiesService:{getScriptProperties:()=>({getProperty:key=>props.get(key),setProperty:(key,value)=>props.set(key,value)})},
     CacheService:{getScriptCache:()=>({get:key=>cache.get(key),put:(key,value)=>cache.set(key,value),remove:key=>cache.delete(key)})},
-    Session:{getActiveUser:()=>({getEmail:()=>context.activeEmail})},
-    Utilities:{DigestAlgorithm:{SHA_256:'sha256'},getUuid:randomUUID,computeDigest:(_,value)=>[...createHash('sha256').update(String(value)).digest()]},
+    Session:{getActiveUser:()=>({getEmail:()=>context.activeEmail}),getScriptTimeZone:()=>'Asia/Jakarta'},
+    Utilities:{DigestAlgorithm:{SHA_256:'sha256'},getUuid:randomUUID,computeDigest:(_,value)=>[...createHash('sha256').update(String(value)).digest()],formatDate:()=> '2026-12-08 09:00:00'},
     FirebaseDatabaseService:class{
-      readData(key){return {success:true,data:records.get(key)||null};}
+      readData(key, withEtag){
+        firebase.reads++;
+        if (firebase.unavailable) return {success:false};
+        const data=records.get(key)||null;
+        return {success:true,data,etag:withEtag?etagFor(data):undefined};
+      }
       patchData(key,value){writes.push(key);records.set(key,{...(records.get(key)||{}),...value});return {success:true};}
-      writeData(key,value){writes.push(key);records.set(key,value);return {success:true};}
+      writeData(key,value,expectedEtag){
+        firebase.beforeWrite?.(key);
+        if (expectedEtag && expectedEtag!==etagFor(records.get(key))) return {success:false,conflict:true,data:records.get(key)};
+        writes.push(key);
+        records.set(key,value);
+        if (firebase.dropNextWriteResponse) {
+          firebase.dropNextWriteResponse=false;
+          return {success:false};
+        }
+        return {success:true};
+      }
     },
     getAllSoal_:()=>[{id:'Q1',tipe:'Pilihan Ganda',pertanyaan:'Soal uji',opsi:['a','b'],kunci:'SECRET',bobot:1}],
   });
+  const openSpreadsheet = context.getOrCreateSpreadsheet_;
+  vm.runInContext(read('SetupService.js'),context);
+  context.getOrCreateSpreadsheet_ = openSpreadsheet;
   for(const file of ['SecurityService.js','SessionSecurity.js','CentralAccess.js','AuthService.js','UjianService.js','AdminService.js'])vm.runInContext(read(file),context);
-  return {context,cache,props,records,writes,studentRows};
+  return {context,cache,props,records,writes,studentRows,firebase};
 }
 
 test('only the verified Google owner can initialize the first administrator password',()=>{
@@ -84,6 +107,73 @@ test('student login returns an opaque credential and stores only its hash',()=>{
   assert.equal(started.success,true);assert.equal(started.data.soal[0].kunci,undefined);
 });
 
+test('a lost login response can be retried with the same token without replacing the active session', () => {
+  const f = fixture();
+  const attemptToken = randomBytes(36).toString('hex');
+  f.firebase.dropNextWriteResponse = true;
+  assert.equal(f.context.loginSiswa('student-a','EXAM-TOKEN',attemptToken).retryable,true);
+  const recorded = f.records.get('sesi_siswa/student-a');
+  assert.equal(f.context.loginSiswa('student-a','wrong-password',attemptToken).success,false);
+  assert.equal(f.context.loginSiswa('student-a','EXAM-TOKEN',attemptToken).data.sessionToken,attemptToken);
+  assert.match(f.context.loginSiswa('student-a','EXAM-TOKEN',randomBytes(36).toString('hex')).message,/perangkat lain/);
+  assert.equal(f.records.get('sesi_siswa/student-a'),recorded);
+  assert.equal(f.writes.length,1);
+});
+
+test('overlapping logins never overwrite the other browser or a completed session', () => {
+  const f = fixture();
+  f.firebase.beforeWrite = key => {
+    f.firebase.beforeWrite = null;
+    assert.equal(f.context.loginSiswa('student-a','EXAM-TOKEN').success,true);
+    f.records.get(key).status='Selesai';
+  };
+  const result = f.context.loginSiswa('student-a','EXAM-TOKEN');
+  assert.match(result.message,/menyelesaikan/);
+  assert.equal(f.records.get('sesi_siswa/student-a').status,'Selesai');
+  assert.equal(f.writes.length,1);
+});
+
+test('Firebase outages do not expire student sessions or consume login attempts', () => {
+  const f = fixture();
+  const {data} = f.context.loginSiswa('student-a','EXAM-TOKEN');
+  const token = data.sessionToken;
+  f.firebase.unavailable = true;
+  const results = [
+    f.context.startUjian('student-a',token),
+    f.context.pingSimpanJawaban('student-a','{}',token),
+    f.context.submitUjian('student-a','{}','','[]',token),
+    ...Array.from({length: 9}, () => f.context.loginSiswa('student-a','EXAM-TOKEN'))
+  ];
+  assert.ok(results.every(result=>result.retryable&&!result.sessionExpired));
+  assert.equal(f.writes.length,1);
+  f.firebase.unavailable = false;
+  const before = f.firebase.reads;
+  assert.equal(f.context.startUjian('student-a',token).success,true);
+  assert.equal(f.context.pingSimpanJawaban('student-a','{}',token).success,true);
+  assert.equal(f.firebase.reads-before,2);
+  assert.equal(f.context.startUjian('student-a','0'.repeat(72)).sessionExpired,true);
+});
+
+test('submission retries return the durable receipt without rewriting answers or grading again', () => {
+  const f = fixture();
+  let graded = 0;
+  f.context.autoGrade = () => {
+    graded++;
+    return {skorObjektif:1,nilaiAkhir:100,butuhKoreksiEsai:false,detailSkor:{}};
+  };
+  f.context.LockService = {getScriptLock: () => ({waitLock(){ throw Error('Test busy spreadsheet'); },releaseLock(){}})};
+  const token = f.context.loginSiswa('student-a','EXAM-TOKEN').data.sessionToken;
+  f.firebase.dropNextWriteResponse = true;
+  assert.equal(f.context.submitUjian('student-a','{"Q1":"a"}','','["Q1"]',token).retryable,true);
+  assert.equal(f.context.submitUjian('student-a','{"Q1":"b"}','','["Q1"]',token).nilaiAkhir,100);
+  assert.equal(f.records.get('sesi_siswa/student-a').status,'Selesai');
+  assert.equal(f.context.submitUjian('student-a','{}','','[]',token).success,true);
+  assert.equal(f.context.submitUjian('student-a','{}','','[]','0'.repeat(72)).sessionExpired,true);
+  assert.equal(f.records.get('rekapan_hasil_ujian/student-a').jawaban_lengkap,'{"Q1":"a"}');
+  assert.equal(f.writes.filter(key=>key==='rekapan_hasil_ujian/student-a').length,1);
+  assert.equal(graded,1);
+});
+
 test('subject filtering preserves slashes and ampersands instead of dropping every question',()=>{
   const f=fixture();
   f.context.getAllSoal_=()=>[{id:'Q1',mapel:'IPA&#x2F;IPS &amp; Sains',opsi:['a','b']}];
@@ -129,7 +219,7 @@ test('admin actions require an issued session and password changes revoke sessio
 });
 
 test('anonymous callers cannot run owner setup functions',()=>{
-  const f=fixture();vm.runInContext(read('SetupService.js'),f.context);
+  const f=fixture();
   assert.throws(()=>f.context.setupSchoolResources(),/hanya.*pemilik/);
   assert.throws(()=>f.context.getSchoolResourceLinks(),/hanya.*pemilik/);
 });
