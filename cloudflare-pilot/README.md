@@ -8,6 +8,8 @@ Pilot ini memakai akun dan soal sintetis. Jadwal dan data siswa aktif tetap bera
 
 [Portal pilot CBT](https://cbt-student-pilot.cbt58-kemayoran-7e1b3e.workers.dev/) diterbitkan 8 Desember 2026 dengan D1 di wilayah APAC. Pada versi `fcc03da4-feef-420a-a7f9-e122409bebc2`, uji live memproses 120 peserta sintetis di 60 sekolah dengan maksimal 25 permintaan bersamaan per tahap. Semua 480 permintaan berhasil pada percobaan pertama. Persentil ke-95 waktu respons klien masing-masing 354 ms untuk login, 328 ms untuk memuat soal, 289 ms untuk autosave, dan 275 ms untuk submit. Uji Chrome SCH-019 berhasil menampilkan nilai 100 setelah pengiriman.
 
+Akun `siswa` tersedia pada simulasi yang dibuka 8 Desember 2026. Login diuji di semua 60 sekolah, termasuk melalui Chrome di SDN Kemayoran 01. Sesi verifikasi ditutup setelah uji, sehingga akun bisa digunakan kembali pada simulasi tersebut.
+
 ## Verifikasi dengan Node.js 22.16+
 
 ```sh
