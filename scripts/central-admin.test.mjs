@@ -95,7 +95,28 @@ test('central password exchange is scoped to a configured school and closes its 
 });
 test('central panel server and client scripts parse',()=>{
   new vm.Script(read('admin-central/CentralAdmin.js'));
-  for(const script of read('admin-central/CentralPage.html').matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(script[1]);
+  for (const page of ['CentralPage','StudentPortal']) {
+    for (const script of read('admin-central/'+page+'.html').matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) new vm.Script(script[1]);
+  }
+});
+
+test('the anonymous student directory uses direct school links with no admin data or network calls',()=>{
+  const {context:c}=environment();
+  const schools=c.getCentralSeed_();
+  const allowed=['SCH-060','SD Muhammadiyah 49'];
+  allowed[7]='https://script.google.com/a/~/macros/s/direct/exec';
+  const rejected=['SCH-061','Unrecognized endpoint'];
+  rejected[7]='https://script.google.com.example.test/macros/s/incorrect/exec';
+  const ticket=['SCH-062','Admin handoff'];
+  ticket[7]='https://script.google.com/macros/s/direct/exec?central_ticket=invalid';
+  c.getCentralSeed_=()=>[...schools,allowed,rejected,ticket];
+  c.UrlFetchApp={fetch:()=>assert.fail('The directory must not proxy school requests')};
+  const page={evaluate(){return this;},setTitle(title){this.title=title;return this;},addMetaTag(){return this;}};
+  c.HtmlService={createTemplateFromFile:name=>{assert.equal(name,'StudentPortal');return page;}};
+  const rendered=c.doGet({parameter:{page:'siswa'}});
+  assert.equal(rendered.title,'Portal Ujian Siswa CBT');
+  assert.deepEqual(Array.from(rendered.schools, school=>school.code),['SCH-001','SCH-060']);
+  assert.deepEqual(Object.keys(rendered.schools[0]),['code','name','url']);
 });
 
 test('public API refuses private functions and requires a session to list schools',()=>{

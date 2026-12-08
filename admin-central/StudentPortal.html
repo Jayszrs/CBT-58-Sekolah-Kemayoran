@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root { font: 16px/1.5 system-ui, sans-serif; color: #172844; background: #f1f5fb; }
+    body { margin: 0; }
+    header { background: #102c62; color: #fff; padding: 2.5rem 1.25rem; }
+    header > div, main { max-width: 65rem; margin: auto; }
+    h1 { margin: 0 0 .5rem; line-height: 1.12; font-size: clamp(2rem, 6vw, 3rem); }
+    header p { margin: 0; color: #deebff; }
+    main { padding: 1.5rem 1.25rem 3rem; }
+    label { display: block; font-weight: 700; margin-bottom: .375rem; }
+    input { box-sizing: border-box; width: 100%; max-width: 30rem; padding: .75rem; font: inherit; border: 1px solid #6b7a93; border-radius: .5rem; }
+    #results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .75rem; list-style: none; padding: 0; }
+    #results a { display: flex; flex-direction: column; justify-content: center; min-height: 3rem; height: 100%; box-sizing: border-box; padding: .85rem 1rem; color: #102c62; background: #fff; border: 1px solid #ccd7ec; border-radius: .65rem; text-decoration: none; font-weight: 700; }
+    #results a:hover { border-color: #274a87; text-decoration: underline; }
+    #results small { font-weight: 500; color: #415573; }
+    :focus-visible { outline: .2rem solid #1b61c0; outline-offset: .15rem; }
+  </style>
+</head>
+<body>
+  <header><div><h1>Portal Ujian Siswa</h1><p>Pilih sekolah untuk membuka halaman login ujian.</p></div></header>
+  <main>
+    <label for="school-search">Cari nama atau kode sekolah</label>
+    <input id="school-search" type="search" autocomplete="off" aria-controls="results">
+    <p id="no-results" role="status" hidden>Sekolah tidak ditemukan.</p>
+    <ul id="results">
+      <? schools.forEach(function(school) { ?>
+        <li><a href="<?= school.url ?>" target="_top"><span><?= school.name ?></span><small><?= school.code ?></small></a></li>
+      <? }); ?>
+    </ul>
+  </main>
+  <script>
+    const search = document.getElementById('school-search');
+    const links = Array.from(document.querySelectorAll('#results li'));
+    search.addEventListener('input', () => {
+      const query = search.value.trim().toLowerCase();
+      for (const link of links) link.hidden = !link.textContent.toLowerCase().includes(query);
+      document.getElementById('no-results').hidden = links.some(link => !link.hidden);
+    });
+  </script>
+</body>
+</html>
