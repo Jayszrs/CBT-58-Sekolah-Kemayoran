@@ -18,6 +18,8 @@ reports/portal-58-schools.zip
 /.playwright-mcp/
 /.wrangler/
 /dist/student-backup/
+/dist/infinityfree/
+/dist/cbt-infinityfree.zip
 /cloudflare-pilot/generated/
 /cloudflare-pilot/.wrangler/
 /cloudflare-pilot/.dev.vars

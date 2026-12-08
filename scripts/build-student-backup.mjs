@@ -1,7 +1,9 @@
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
+import {parseArgs} from 'node:util';
 import {schoolPublicRecords} from './school-public-links.mjs';
 
+const {values: {infinityfree}} = parseArgs({options: {infinityfree: {type: 'boolean'}}});
 const root = new URL('../', import.meta.url);
 const read = file => fs.readFileSync(new URL(file, root), 'utf8');
 const schools = schoolPublicRecords([
@@ -9,7 +11,7 @@ const schools = schoolPublicRecords([
   ...JSON.parse(read('config/direct-school-deployments.json'))
 ], '').sort((a, b) => a.code.localeCompare(b.code));
 const routes = new Set(schools.map(school => school.backend));
-if (schools.length !== 60 || routes.size !== 60 || schools.some(school =>
+if (schools.length !== 60 || routes.size !== 60 || new Set(schools.map(school => school.code)).size !== 60 || schools.some(school =>
   !/^SCH-\d{3}$/.test(school.code) ||
   !/^https:\/\/script\.google\.com\/(?:a\/~\/)?macros\/s\/[\w-]+\/exec$/.test(school.backend))) {
   throw Error('Direktori cadangan memerlukan 60 tautan Apps Script sekolah yang unik dan valid.');
@@ -17,9 +19,10 @@ if (schools.length !== 60 || routes.size !== 60 || schools.some(school =>
 
 const entities = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'};
 const escape = value => value.replace(/[&<>"]/g, char => entities[char]);
-const links = schools.map(school =>
-  `      <li><a href="${school.backend}" referrerpolicy="no-referrer"><span>${escape(school.name)}</span><small>${school.code}</small></a></li>`
-).join('\n');
+const links = schools.map(school => {
+  const href = infinityfree ? `sekolah/${school.code.toLowerCase()}.html` : school.backend;
+  return `      <li><a href="${href}" referrerpolicy="no-referrer"><span>${escape(school.name)}</span><small>${school.code}</small></a></li>`;
+}).join('\n');
 const template = read('admin-central/StudentPortal.html').replaceAll('\r\n', '\n');
 const loop = /<\? schools\.forEach\(function\(school\) \{ \?>[\s\S]+?<\? \}\); \?>/;
 if (!loop.test(template)) throw Error('Templat portal siswa berubah.');
@@ -37,7 +40,41 @@ const page = template.replace(loop, () => links)
   <title>Portal Cadangan Ujian Siswa</title>`)
   .replace('<h1>Portal Ujian Siswa</h1>', '<h1>Portal Cadangan Ujian Siswa</h1>');
 
-const output = new URL('dist/student-backup/', root);
+const output = new URL(infinityfree ? 'dist/infinityfree/' : 'dist/student-backup/', root);
 fs.mkdirSync(output, {recursive: true});
 fs.writeFileSync(new URL('index.html', output), page);
-console.log('Direktori cadangan siap dengan 60 tautan. Unggah dist/student-backup/index.html ke htdocs.');
+if (infinityfree) {
+  const schoolDirectory = new URL('sekolah/', output);
+  fs.mkdirSync(schoolDirectory, {recursive: true});
+  const css = 'body{margin:2rem auto;padding:0 1rem;max-width:38rem;font:1rem/1.5 system-ui;color:#172844;background:#f1f5fb}h1{line-height:1.15}a{color:#124d91}.login{display:inline-block;padding:.65rem 1rem;background:#102c62;color:#fff;border-radius:.4rem}';
+  const cssHash = createHash('sha256').update(css).digest('base64');
+  for (const school of schools) {
+    const name = escape(school.name);
+    const url = school.backend.replace('/a/~/macros/', '/macros/');
+    const schoolPage = `<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-${cssHash}'; base-uri 'none'; form-action 'none'">
+  <title>Portal Ujian | ${name}</title>
+  <style>${css}</style>
+</head>
+<body>
+  <main>
+    <p><a href="../index.html">Daftar sekolah</a></p>
+    <h1>${name}</h1>
+    <p>${school.code} · Portal cadangan siswa</p>
+    <p>Gunakan akun siswa yang sudah terdaftar di portal ujian resmi sekolah.</p>
+    <a class="login" href="${url}" referrerpolicy="no-referrer">Buka login ujian resmi</a>
+  </main>
+</body>
+</html>
+`;
+    fs.writeFileSync(new URL(`${school.code.toLowerCase()}.html`, schoolDirectory), schoolPage);
+  }
+  console.log('Direktori dan 60 halaman sekolah siap di dist/infinityfree.');
+} else {
+  console.log('Direktori cadangan siap di dist/student-backup/index.html.');
+}

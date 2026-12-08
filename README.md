@@ -34,6 +34,8 @@ Siswa dapat memilih sekolah di portal ujian bersama Google Apps Script. Halaman 
 
 [Portal cadangan siswa](https://cbt-student-backup.cbt58-kemayoran-7e1b3e.workers.dev/) menyediakan direktori statis 60 sekolah jika halaman direktori Apps Script sulit dibuka. Login, soal, dan jawaban tetap diproses melalui web app resmi tiap sekolah. Untuk menyediakan direktori yang sama di hosting web lain, jalankan `node scripts/build-student-backup.mjs` lalu unggah `dist/student-backup/index.html` ke folder publik hosting. Pada InfinityFree foldernya `htdocs`. Gunakan URL HTTPS.
 
+Untuk InfinityFree dengan satu halaman per sekolah, jalankan `node scripts/build-student-backup.mjs --infinityfree`. Unggah isi `dist/infinityfree` ke `htdocs` sambil mempertahankan folder `sekolah`. Tautan tiap sekolah mengikuti bentuk `/sekolah/sch-001.html`. Halaman tersebut membuka web app resmi yang memakai data dan akun yang sama. File hosting cukup berisi HTML, tanpa database atau kredensial.
+
 1. Buka URL Web App sekolah. Halaman siswa tersedia tanpa login Google.
 2. Pemilik menyelesaikan otorisasi Google aplikasi, termasuk izin Firebase dan email, sebelum operasional. Siswa tidak memberi izin Google.
 3. Halaman siswa menampilkan nama dan palet sekolah. Ujian masih tidak aktif sampai admin menyiapkannya.
