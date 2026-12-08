@@ -104,6 +104,26 @@ function renderTabelSiswa() {
         </div>
       </td>
     `;
+    if (APP_GLOBAL_CONFIG.passwordRecoveryAvailable) {
+      const reset = document.createElement('button');
+      reset.type = 'button';
+      reset.className = 'btn btn-outline';
+      reset.textContent = 'Reset Password';
+      reset.onclick = async () => {
+        if (!confirm('Buat kode reset untuk '+decodeDisplayText(s.nama)+'?')) return;
+        reset.disabled = true;
+        try {
+          const result = await api.call('executeAdminAction', AppStore.user.data.token, 'resetStudentPassword', {nisn:decodeDisplayText(s.nisn)});
+          if (!result.success) throw Error(result.message);
+          prompt('Bagikan secara privat. Kode berlaku 20 menit dan hanya bisa dipakai sekali.\nPassword sementara: '+result.temporaryPassword+'\nKode reset:',result.code);
+        } catch (error) {
+          showToast(error.message, 'error');
+        } finally {
+          reset.disabled = false;
+        }
+      };
+      tr.lastElementChild.append(reset);
+    }
     tbody.appendChild(tr);
   });
 
@@ -300,48 +320,29 @@ function ensureXlsxLibrary() {
   return true;
 }
 
-function buildSiswaWorkbook(rows, sheetName) {
-  const workbook = XLSX.utils.book_new();
-  const worksheet = XLSX.utils.aoa_to_sheet(rows);
-  worksheet['!cols'] = [{ wch: 18 }, { wch: 30 }, { wch: 18 }, { wch: 22 }];
-  if (rows.length > 1) {
-    worksheet['!autofilter'] = { ref: 'A1:D' + rows.length };
-    for (let r = 2; r <= rows.length; r++) {
-      ['A', 'B', 'C', 'D'].forEach(col => {
-        const cell = worksheet[col + r];
-        if (cell) cell.t = 's';
-      });
-    }
-  }
-  XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
-  return workbook;
-}
+const SISWA_EXCEL_HEADERS = ['NISN', 'NAMA SISWA', 'KELAS', 'PASSWORD'];
+const SISWA_EXCEL_WIDTHS = [20, 42, 22, 26];
 
 function downloadTemplateSiswaExcel() {
-  if (!ensureXlsxLibrary()) return;
-  const workbook = XLSX.utils.book_new();
-  const templateSheet = XLSX.utils.aoa_to_sheet([['NISN', 'NAMA SISWA', 'KELAS', 'PASSWORD']]);
-  templateSheet['!cols'] = [{ wch: 18 }, { wch: 30 }, { wch: 18 }, { wch: 22 }];
-  XLSX.utils.book_append_sheet(workbook, templateSheet, 'Template_Peserta');
-
+  const tokenOnlyAllowed = APP_GLOBAL_CONFIG.passwordRecoveryAvailable === true;
   const guideRows = [
     ['PANDUAN TEMPLATE IMPORT PESERTA'],
     ['Isi data peserta pada sheet Template_Peserta mulai baris kedua.'],
-    ['Kolom wajib: NISN, NAMA SISWA, KELAS, PASSWORD.'],
+    [tokenOnlyAllowed ? 'Kolom wajib: NISN, NAMA SISWA, dan KELAS. PASSWORD boleh dikosongkan jika peserta memakai token ujian.'
+      : 'Kolom wajib: NISN, NAMA SISWA, KELAS, dan PASSWORD.'],
     ['NISN harus unik. Atur kolom NISN menjadi format Text sebelum mengisi agar angka nol di depan tetap tersimpan.'],
     ['Password digunakan untuk login individual peserta.'],
     ['NISN yang sudah ada di database akan dilewati dan tidak dibuat ganda.'],
     ['Kelas yang belum ada akan ditambahkan otomatis ke daftar kelas.'],
     ['Simpan file dalam format Excel Workbook (*.xlsx).']
   ];
-  const guideSheet = XLSX.utils.aoa_to_sheet(guideRows);
-  guideSheet['!cols'] = [{ wch: 105 }];
-  XLSX.utils.book_append_sheet(workbook, guideSheet, 'Panduan');
-  XLSX.writeFile(workbook, 'Template_Import_Peserta_CBT.xlsx');
+  writeCbtWorkbook([
+    {name:'Template_Peserta', rows:[SISWA_EXCEL_HEADERS], widths:SISWA_EXCEL_WIDTHS, textColumns:[1,4]},
+    {name:'Panduan', rows:guideRows, widths:[100],filter:false}
+  ], 'Template_Import_Peserta_CBT.xlsx').catch(error=>showToast(error.message,'error'));
 }
 
 function exportDataSiswaExcel() {
-  if (!ensureXlsxLibrary()) return;
   const btn = document.querySelector('.page-header-actions button[onclick="exportDataSiswaExcel()"]');
   const oldText = btn ? btn.innerHTML : '';
   if (btn) {
@@ -349,21 +350,19 @@ function exportDataSiswaExcel() {
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyiapkan...';
   }
 
-  api.call('executeAdminAction', AppStore.user.data.token, 'exportSiswa', {}).then(function(result) {
+  api.call('executeAdminAction', AppStore.user.data.token, 'exportSiswa', {}).then(async function(result) {
     if (!Array.isArray(result)) throw new Error((result && result.message) || 'Data peserta tidak dapat diakses.');
     const list = result;
-    const rows = [['NISN', 'NAMA SISWA', 'KELAS', 'PASSWORD']];
+    const rows = [SISWA_EXCEL_HEADERS];
     list.forEach(function(student) {
       rows.push([
         String(student.nisn == null ? '' : student.nisn),
-        String(student.nama == null ? '' : student.nama),
-        String(student.kelas == null ? '' : student.kelas),
+        cbtExcelText(student.nama),
+        cbtExcelText(student.kelas),
         String(student.password == null ? '' : student.password)
       ]);
     });
-    const workbook = buildSiswaWorkbook(rows, 'Data_Peserta');
-    const dateTag = new Date().toISOString().slice(0, 10);
-    XLSX.writeFile(workbook, 'Data_Peserta_CBT_' + dateTag + '.xlsx');
+    await writeCbtWorkbook([{name:'Data_Peserta',rows,widths:SISWA_EXCEL_WIDTHS,textColumns:[1,4]}],cbtExcelFilename('Data_Peserta_CBT'));
     showToast(list.length + ' data peserta berhasil diekspor.', 'success');
   }).catch(function(error) {
     console.error('Export siswa gagal:', error);
@@ -423,6 +422,7 @@ function normalizeExcelHeaderSiswa(value) {
 }
 
 function readSiswaExcelFile(file) {
+  const tokenOnlyAllowed = APP_GLOBAL_CONFIG.passwordRecoveryAvailable === true;
   if (!ensureXlsxLibrary()) return;
   parsedSiswaImport = [];
   siswaImportErrors = [];
@@ -461,7 +461,7 @@ function readSiswaExcelFile(file) {
             kelas: headers.indexOf('KELAS'),
             password: headers.indexOf('PASSWORD')
           };
-          if (candidate.nisn >= 0 && candidate.nama >= 0 && candidate.kelas >= 0 && candidate.password >= 0) {
+          if (candidate.nisn >= 0 && candidate.nama >= 0 && candidate.kelas >= 0 && (tokenOnlyAllowed || candidate.password >= 0)) {
             rows = candidateRows;
             headerIndex = i;
             colIndex = candidate;
@@ -472,7 +472,8 @@ function readSiswaExcelFile(file) {
         if (headerIndex >= 0) break;
       }
       if (!rows || headerIndex < 0) {
-        throw new Error('Header wajib tidak lengkap. Gunakan NISN, NAMA SISWA, KELAS, PASSWORD.');
+        throw new Error(tokenOnlyAllowed ? 'Header wajib tidak lengkap. Gunakan NISN, NAMA SISWA, dan KELAS.'
+          : 'Header wajib tidak lengkap. Gunakan NISN, NAMA SISWA, KELAS, dan PASSWORD.');
       }
 
       const seen = new Set();
@@ -491,7 +492,7 @@ function readSiswaExcelFile(file) {
         if (!nisn) missing.push('NISN');
         if (!nama) missing.push('NAMA SISWA');
         if (!kelas) missing.push('KELAS');
-        if (!password) missing.push('PASSWORD');
+        if (!password && !tokenOnlyAllowed) missing.push('PASSWORD');
         if (missing.length) {
           siswaImportErrors.push('Baris ' + excelRow + ': kolom ' + missing.join(', ') + ' wajib diisi.');
           continue;
@@ -565,9 +566,10 @@ async function processImportSiswaExcel() {
 
   let imported = 0;
   let skippedDuplicate = 0;
+  const batchSize = APP_GLOBAL_CONFIG.passwordRecoveryAvailable ? 50 : 200;
   try {
-    for (let start = 0; start < parsedSiswaImport.length; start += 200) {
-      const chunk = parsedSiswaImport.slice(start, start + 200);
+    for (let start = 0; start < parsedSiswaImport.length; start += batchSize) {
+      const chunk = parsedSiswaImport.slice(start, start + batchSize);
       const result = await api.call(
         'executeAdminAction',
         AppStore.user.data.token,

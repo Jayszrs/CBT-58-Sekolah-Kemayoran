@@ -104,6 +104,9 @@
 
     container.innerHTML = template.innerHTML;
     AppStore.activeComponent = componentId;
+    if (APP_GLOBAL_CONFIG.passwordRecoveryAvailable) {
+      container.querySelector('[data-reset-login]')?.classList.remove('hidden');
+    }
 
 
     container.classList.remove('fade-in');

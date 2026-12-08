@@ -144,40 +144,19 @@ function renderTabelNilai() {
   });
 }
 
-function exportExcel() {
+async function exportExcel() {
   const filteredList = filteredNilai();
   if (!filteredList.length) {
     showToast('Tidak ada data untuk diekspor.', 'error');
     return;
   }
-  if (typeof XLSX === 'undefined') {
-    showToast('Komponen Excel belum termuat. Muat ulang halaman lalu coba kembali.', 'error');
-    return;
-  }
-
-  const rows = filteredList.map(n => ({
-    'Waktu Selesai': n.timestamp || '-',
-    'NISN': String(n.nisn || ''),
-    'Nama Lengkap': n.nama || '',
-    'Kelas': n.kelas || '',
-    'Mata Pelajaran': n.mapel || '',
-    'Skor Objektif': Number(n.skorObjektif) || 0,
-    'Skor Esai': Number(n.skorEsai) || 0,
-    'Nilai Akhir': Number(n.nilaiAkhir) || 0,
-    'Status': n.status || '',
-    'Log Pelanggaran': n.logP || 'Aman'
-  }));
-  const worksheet = XLSX.utils.json_to_sheet(rows);
-  worksheet['!cols'] = [
-    { wch: 21 }, { wch: 16 }, { wch: 30 }, { wch: 14 }, { wch: 24 },
-    { wch: 15 }, { wch: 12 }, { wch: 13 }, { wch: 18 }, { wch: 32 }
-  ];
-  if (worksheet['!ref']) worksheet['!autofilter'] = { ref: worksheet['!ref'] };
-  const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Rekap Nilai');
-  const fileNameMapel = currentFilterMapel ? '_' + currentFilterMapel.replace(/[^a-zA-Z0-9_-]/g, '_') : '';
-  XLSX.writeFile(workbook, 'Rekap_Nilai_CBT' + fileNameMapel + '_' + new Date().toISOString().slice(0, 10) + '.xlsx');
-  showToast('File Excel (.xlsx) berhasil disiapkan.', 'success');
+  const rows = [['Waktu Selesai','NISN','Nama Lengkap','Kelas','Mata Pelajaran','Skor Objektif','Skor Esai','Nilai Akhir','Status','Log Pelanggaran'],
+    ...filteredList.map(n=>[n.timestamp || '-',String(n.nisn || ''),cbtExcelText(n.nama),cbtExcelText(n.kelas),cbtExcelText(n.mapel),
+      Number(n.skorObjektif)||0,Number(n.skorEsai)||0,Number(n.nilaiAkhir)||0,n.status || '',cbtExcelText(n.logP || 'Aman')])];
+  try {
+    await writeCbtWorkbook([{name:'Rekap Nilai',rows,widths:[25,18,40,16,26,15,13,14,22,36],textColumns:[2]}],cbtExcelFilename('Rekap_Nilai_CBT'));
+    showToast('File Excel (.xlsx) berhasil disiapkan.', 'success');
+  } catch(error) { showToast(error.message,'error'); }
 }
 
 function arsipkanData() {

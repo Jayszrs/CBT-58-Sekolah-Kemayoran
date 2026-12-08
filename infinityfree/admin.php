@@ -19,6 +19,7 @@ function cbtReplacePassword(CbtApp $app,string $school,string $role,string $new)
     $app->query('INSERT INTO cbt_import_credentials (school_id,role_name,account_id,password_hash) VALUES (?,?,?,?)
         ON DUPLICATE KEY UPDATE password_hash=VALUES(password_hash)',[$school,$role,$role,$hash]);
     $app->query('DELETE FROM cbt_web_sessions WHERE school_id=? AND role_name=?',[$school,$role]);
+    if ($role==='admin') $app->query("DELETE FROM cbt_password_resets WHERE school_id=? AND role_name='admin' AND account_id='admin'",[$school]);
 }
 
 function cbtConfigResponse(array $rows): array
@@ -163,6 +164,7 @@ function cbtEditStudent(CbtApp $app,string $school,string $action,array $input):
             $app->query('DELETE FROM cbt_import_records WHERE school_id=? AND section_name=? AND row_number=?',[$school,'Data_Siswa',$index]);
             $app->query("DELETE FROM cbt_import_credentials WHERE school_id=? AND role_name='student' AND account_id=?",[$school,$id]);
             $app->query("DELETE FROM cbt_web_sessions WHERE school_id=? AND role_name='student' AND account_id=?",[$school,$id]);
+            $app->query("DELETE FROM cbt_password_resets WHERE school_id=? AND role_name='student' AND account_id=?",[$school,$id]);
             return ['success'=>true];
         }
         $name=trim((string)($data['nama'] ?? ''));
@@ -189,6 +191,7 @@ function cbtEditStudent(CbtApp $app,string $school,string $action,array $input):
             $app->query('UPDATE cbt_web_attempts SET account_id=? WHERE school_id=? AND account_id=?',[$id,$school,$original]);
             $app->query("UPDATE cbt_import_credentials SET account_id=? WHERE school_id=? AND role_name='student' AND account_id=?",[$id,$school,$original]);
             $app->query("DELETE FROM cbt_web_sessions WHERE school_id=? AND role_name='student' AND account_id=?",[$school,$original]);
+            $app->query("DELETE FROM cbt_password_resets WHERE school_id=? AND role_name='student' AND account_id=?",[$school,$original]);
         }
         $app->putRow($school,'Data_Siswa',[$id,$name,$class,null,'Offline'],$index);
         if ($password!=='') {
@@ -196,6 +199,7 @@ function cbtEditStudent(CbtApp $app,string $school,string $action,array $input):
                 VALUES (?,'student',?,?) ON DUPLICATE KEY UPDATE password_hash=VALUES(password_hash)",
                 [$school,$id,password_hash(cbtSecret($password),PASSWORD_BCRYPT,['cost'=>10])]);
             $app->query("DELETE FROM cbt_web_sessions WHERE school_id=? AND role_name='student' AND account_id=?",[$school,$id]);
+            $app->query("DELETE FROM cbt_password_resets WHERE school_id=? AND role_name='student' AND account_id=?",[$school,$id]);
         }
         return ['success'=>true];
     });
@@ -223,6 +227,7 @@ function cbtAdminAction(CbtApp $app,string $school,array $args): mixed
     $input=is_array($input)?$input:[];
     switch ($action) {
         case 'ping': return ['success'=>true,'message'=>'pong'];
+        case 'resetStudentPassword': return cbtIssueRecovery($app,$school,'student',$input['nisn'] ?? null);
         case 'logoutAdmin': return ['success'=>$app->revoke($session)];
         case 'uploadImage': return cbtSaveImage($school,$input['base64Data'] ?? null,false);
         case 'uploadLogoApp': return cbtSaveImage($school,$input['fileData'] ?? null,true);

@@ -9,6 +9,7 @@ require __DIR__.'/admin.php';
 require __DIR__.'/admin-import.php';
 require __DIR__.'/results.php';
 require __DIR__.'/media.php';
+require __DIR__.'/recovery.php';
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
@@ -38,7 +39,7 @@ function cbtCentral(CbtApp $app,string $method,array $args): array
                 if ($id==='SCH999') continue;
                 $url='portal.php?s='.rawurlencode($school['slug'] ?? $id);
                 $schools[]=['code'=>'SCH-'.substr($id,3),'name'=>$school['schoolName'],'account'=>$school['account'],
-                    'owner'=>'','color'=>$school['schoolTheme']['primary'] ?? '', 'centralAccess'=>true,
+                    'owner'=>'','color'=>$school['schoolTheme']['primary'] ?? '', 'centralAccess'=>true,'canResetAdmin'=>true,
                     'webapp'=>$url,'spreadsheet'=>$school['spreadsheet'] ?: $url.'&admin=1','drive'=>$school['drive'] ?: $url.'&admin=1'];
             }
             return ['success'=>true,'schools'=>$schools,'ownerEmail'=>'superadmin'];
@@ -47,6 +48,10 @@ function cbtCentral(CbtApp $app,string $method,array $args): array
             if (!isset($app->schools[$school]) || $school==='SCH999') return cbtFailure('Sekolah tidak ditemukan.');
             $ticket=$app->issue($school,'handoff','superadmin',60000);
             return ['success'=>true,'url'=>'portal.php?s='.rawurlencode($app->schools[$school]['slug'] ?? $school).'&admin=1&ticket='.$ticket];
+        case 'centralResetSchoolAdmin':
+            $school=str_replace('-','',(string)($args[1] ?? ''));
+            if (!isset($app->schools[$school]) || $school==='SCH999') return cbtFailure('Sekolah tidak ditemukan.');
+            return cbtIssueRecovery($app,$school,'admin','admin');
         case 'centralLogout':
             $app->revoke($session);
             return ['success'=>true];
@@ -67,6 +72,7 @@ function cbtRoutes(CbtApp $app,string $school,string $method,array $args): mixed
     if (in_array($method,['loginSiswa','startUjian','pingSimpanJawaban','submitUjian'],true)) return cbtStudent($app,$school,$method,$args);
     if ($method==='executeAdminAction') return cbtAdminAction($app,$school,$args);
     if ($method==='checkAdminLoginStatus') return ['success'=>true];
+    if ($method==='redeemPasswordReset') return cbtRedeemRecovery($app,$school,$args[0] ?? null);
     if ($method==='loginAdmin' && gradeText($args[1] ?? 'admin')==='admin') {
         $result=cbtAdminLogin($app,$school,'admin',$args[0] ?? '');
         if (isset($result['token'])) return ['success'=>true,'sessionToken'=>$result['token']];
@@ -78,6 +84,14 @@ function cbtRoutes(CbtApp $app,string $school,string $method,array $args): mixed
 try {
     $schools = require __DIR__.'/schools.php';
     $settings = require CBT_HOST_DIR.'/settings.php';
+    if (($_SERVER['REQUEST_METHOD'] ?? '')==='GET' && ($_GET['library'] ?? '')==='exceljs-4.4.0') {
+        $library=CBT_HOST_DIR.'/vendor/exceljs-4.4.0.min.js';
+        if (!is_file($library)) { http_response_code(404); exit; }
+        header('Cache-Control: public, max-age=31536000, immutable');
+        header('Content-Type: text/javascript; charset=utf-8');
+        readfile($library);
+        exit;
+    }
     $route = $_GET['s'] ?? '';
     $school = is_string($route) ? $route : null;
     if ($school !== null && $school !== '' && !isset($schools[$school])) {
@@ -130,7 +144,7 @@ try {
     }
     $rpcUrl='portal.php?s='.$school;
     $schoolConfig=$schools[$school] + ['centralAdminUrl'=>$settings['origin'].$settings['base'].'/portal.php?page=admin','ownerGoogleLoginAvailable'=>false,
-        'autosaveIntervalMs'=>660000,'serverAdminLogout'=>true];
+        'autosaveIntervalMs'=>660000,'serverAdminLogout'=>true,'passwordRecoveryAvailable'=>true];
     if ($logo=cbtLogoAsset($school)) $schoolConfig['logo_url']='portal.php?s='.$school.'&logo='.$logo;
     unset($schoolConfig['spreadsheet'],$schoolConfig['drive']);
     $urlParams=['admin'=>($_GET['admin'] ?? '')==='1'?'1':''];

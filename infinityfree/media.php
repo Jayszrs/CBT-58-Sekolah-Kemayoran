@@ -142,3 +142,44 @@ function cbtSaveImage(string $school,mixed $value,bool $logo): array
     }
     return ['success'=>true,'url'=>'CBT_MEDIA:'.$school.':'.$file];
 }
+
+function cbtRemapImages(mixed $value,array $map): mixed
+{
+    if (is_string($value)) return $map[trim($value)] ?? $value;
+    if (is_array($value)) return array_map(fn($item)=>cbtRemapImages($item,$map),$value);
+    if ($value instanceof stdClass) return (object)array_map(fn($item)=>cbtRemapImages($item,$map),(array)$value);
+    return $value;
+}
+
+function cbtImportDriveImage(string $school,string $ref,int $deadline): ?string
+{
+    if (!preg_match('/\ADRIVE_ID:([A-Za-z0-9_-]{10,100})\z/D',$ref,$match)) return null;
+    $pointer=CBT_HOST_DIR.'/media/'.$school.'/drive-'.hash('sha256',$ref).'.txt';
+    if (is_file($pointer)) {
+        $cached=file_get_contents($pointer,false,null,0,96);
+        if (is_string($cached) && cbtImageAsset($school,$cached)) return $cached;
+    }
+    $remaining=$deadline-cbtNow();
+    if ($remaining<=0 || !function_exists('curl_init')) return null;
+    $url='https://drive.usercontent.google.com/download?id='.rawurlencode($match[1]).'&export=download';
+    $curl=curl_init($url);
+    $bytes='';
+    curl_setopt_array($curl,[
+        CURLOPT_CONNECTTIMEOUT_MS=>min(2500,$remaining),CURLOPT_TIMEOUT_MS=>min(5000,$remaining),
+        CURLOPT_FOLLOWLOCATION=>false,
+        CURLOPT_WRITEFUNCTION=>function($handle,string $chunk) use (&$bytes): int {
+            if (strlen($bytes)+strlen($chunk)>2*1024*1024) return 0;
+            $bytes.=$chunk;
+            return strlen($chunk);
+        }
+    ]);
+    $ok=curl_exec($curl);
+    $status=curl_getinfo($curl,CURLINFO_RESPONSE_CODE);
+    if (!$ok || $status!==200 || !$bytes) return null;
+    $info=@getimagesizefromstring($bytes);
+    if (!$info || !in_array($info['mime'],CBT_IMAGE_TYPES,true)) return null;
+    $saved=cbtSaveImage($school,'data:'.$info['mime'].';base64,'.base64_encode($bytes),false);
+    if (!$saved['success']) return null;
+    file_put_contents($pointer,$saved['url'],LOCK_EX);
+    return $saved['url'];
+}

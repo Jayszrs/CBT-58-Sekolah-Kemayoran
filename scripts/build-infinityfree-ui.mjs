@@ -30,7 +30,7 @@ new vm.Script(transport, {filename:'infinityfree-rpc.js'});
 
 function withTransport(html) {
   if (!html.includes('</head>')) throw Error('Bagian head tidak ditemukan.');
-  return html.replace('</head>', () => `<script>\nconst CBT_RPC_URL = <?= cbtUiJson($rpcUrl) ?>;\n${transport}</script>\n</head>`);
+  return html.replace('</head>', () => `<script>\nconst CBT_RPC_URL = <?= cbtUiJson($rpcUrl) ?>;\nconst CBT_EXCEL_ASSET = 'portal.php?library=exceljs-4.4.0';\n${transport}</script>\n</head>`);
 }
 
 let school = read('frontend/Page.html').replace(/<\?!=\s*include_\('([\w-]+)'\);\s*\?>/g,
@@ -44,7 +44,8 @@ school = school.replace(/(['"])(CBT_[A-Z_]+)\1/g, (_, quote, key) => `(APP_GLOBA
 
 fs.mkdirSync(output, {recursive: true});
 fs.writeFileSync(new URL('school.php', output), withTransport(school));
-fs.writeFileSync(new URL('central.php', output), withTransport(read('admin-central/CentralPage.html')));
+const central = read('admin-central/CentralPage.html').replace('</head>', () => read('frontend/ExcelExport.html') + '\n</head>');
+fs.writeFileSync(new URL('central.php', output), withTransport(central));
 const records = schools.map(s => [s.school_id,{
   schoolId:s.school_id, schoolName:s.school_name, slug:slugs.get(s.school_id), account:s.account_id, owner:owner.get(s.account_id),
   spreadsheet:s.spreadsheet_url ?? '',drive:s.drive_folder_url ?? '',
@@ -60,7 +61,7 @@ const directory = read('admin-central/StudentPortal.html').replace(
       <?php endforeach; ?>`).replace('<h1>Portal Ujian Siswa</h1>','<h1>Portal Ujian Siswa</h1><p><a style="color:inherit" href="portal.php?page=admin">Super Admin</a></p>');
 if (directory.includes('<? schools')) throw Error('Templat direktori berubah.');
 fs.writeFileSync(new URL('directory.php', output),directory);
-for (const file of ['portal.php','app.php','student.php','admin.php','admin-import.php','grading.php','media.php','results.php']) {
+for (const file of ['portal.php','app.php','student.php','admin.php','admin-import.php','grading.php','media.php','results.php','recovery.php']) {
   fs.copyFileSync(new URL('infinityfree/'+file,project),new URL(file,output));
 }
 console.log('Templat PHP untuk tampilan sekolah dan Super Admin tersedia di dist/infinityfree-ui.');
