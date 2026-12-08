@@ -212,7 +212,7 @@ function startExamData() {
     }
   }).catch(error => {
     if (!error.sessionExpired && AppStore.activeComponent === 'student-exam' && openingExam === examState) {
-      showToast('Soal belum bisa dimuat. Tekan tombol mulai untuk mencoba lagi.', 'error');
+      showToast(error.quotaExceeded ? error.message : 'Soal belum bisa dimuat. Tekan tombol mulai untuk mencoba lagi.', 'error');
     }
   }).finally(() => {
     button.disabled = false;
@@ -347,8 +347,10 @@ function startTimer() {
   
   let warn10Triggered = false;
   let warn5Triggered = false;
-  let nextAutoSave = Date.now() + 110000 + Math.random() * 30000;
+  const autoSaveDelay = () => 300000 + Math.random() * 120000;
+  let nextAutoSave = Date.now() + autoSaveDelay();
   let autoSavePending = false;
+  let lastSyncedAnswers;
   
   examState.timerInterval = setInterval(() => {
     if (AppStore.activeComponent !== 'student-exam') {
@@ -394,12 +396,17 @@ function startTimer() {
     }
     
     if (now >= nextAutoSave && !autoSavePending && Object.keys(examState.jawaban).length > 0) {
+      nextAutoSave = now + autoSaveDelay();
+      const answers = JSON.stringify(examState.jawaban);
+      if (answers === lastSyncedAnswers) return;
       autoSavePending = true;
-      nextAutoSave = now + 110000 + Math.random() * 30000;
-      const retrySave = () => { nextAutoSave = Date.now() + 15000 + Math.random() * 15000; };
-      api.call('pingSimpanJawaban', AppStore.user.data.nisn, JSON.stringify(examState.jawaban), {silent: true})
-        .then(res => { if (!res.success) retrySave(); })
-        .catch(error => { if (!error.sessionExpired) retrySave(); })
+      const retrySave = () => { nextAutoSave = Date.now() + 60000 + Math.random() * 60000; };
+      api.call('pingSimpanJawaban', AppStore.user.data.nisn, answers, {silent: true})
+        .then(res => {
+          if (res.success) lastSyncedAnswers = answers;
+          else if (!res.quotaExceeded) retrySave();
+        })
+        .catch(error => { if (!error.sessionExpired && !error.quotaExceeded) retrySave(); })
         .finally(() => { autoSavePending = false; });
     }
       
@@ -1032,7 +1039,7 @@ function forceSubmit(reason, pending) {
             // Menunjukkan nilai dari server sesaat setelah pengiriman dinyatakan berhasil.
             showStudentFinalResult(res, nisn);
         } else {
-            if (res.retryable) throw new Error(res.message);
+            if (res.retryable) throw Object.assign(new Error(res.message), {quotaExceeded: res.quotaExceeded});
             examState.submitting = false;
             alert("Gagal: " + res.message);
             hideLoading();
@@ -1046,7 +1053,7 @@ function forceSubmit(reason, pending) {
           hideLoading();
           return;
         }
-        if (attempt < maxRetries) {
+        if (attempt < maxRetries && !err.quotaExceeded) {
           
           
           let baseDelayMilliseconds = Math.pow(2, attempt) * 1000;
@@ -1064,7 +1071,9 @@ function forceSubmit(reason, pending) {
           setTimeout(trySubmit, totalDelayWaitTime);
         } else {
           examState.submitting = false;
-          alert('Server belum mengonfirmasi penerimaan jawaban. Jawaban masih tersimpan di perangkat ini. Silakan coba kirim ulang.');
+          alert(err.quotaExceeded
+            ? 'Batas koneksi harian server tercapai. Jawaban masih tersimpan di perangkat ini. Kirim ulang setelah layanan pulih.'
+            : 'Server belum mengonfirmasi penerimaan jawaban. Jawaban masih tersimpan di perangkat ini. Silakan coba kirim ulang.');
           hideLoading();
           if (pending) fullscreenOverlay.style.display = 'flex';
         }

@@ -128,7 +128,7 @@ class ExamAutoSaveService {
         shouldPushToFirebase = true;
       } else {
         const lastFirebaseSaveTimeMilliseconds = parseInt(lastFirebaseSaveTimeString, 10);
-        shouldPushToFirebase = currentServerTimeMilliseconds - lastFirebaseSaveTimeMilliseconds > 60000;
+        shouldPushToFirebase = currentServerTimeMilliseconds - lastFirebaseSaveTimeMilliseconds >= 240000;
       }
 
       if (shouldPushToFirebase) {
@@ -139,6 +139,7 @@ class ExamAutoSaveService {
         };
         const saveResponse = this.firebaseDatabaseInstance.patchData(targetFirebasePathString, firebasePayloadObject);
         if (!saveResponse.success) {
+          if (saveResponse.quotaExceeded) return studentServiceUnavailable_(saveResponse);
           return { success: false, message: 'Autosave belum tersinkron ke server.' };
         }
         this.scriptCacheMemory.put(throttleCacheKeyString, currentServerTimeMilliseconds.toString(), 21600);
@@ -175,7 +176,7 @@ class ExamSubmissionService {
     const nisnString = studentSession.id;
     const finalPath = 'rekapan_hasil_ujian/' + nisnString;
     const prior = this.firebaseDatabaseInstance.readData(finalPath, true);
-    if (!prior.success || !prior.etag) return studentServiceUnavailable_();
+    if (!prior.success || !prior.etag) return studentServiceUnavailable_(prior);
     const receiptForSession = record => record?.submission_credential_hash === studentSession.session.credential_hash
       ? record.submission_receipt : null;
     const priorReceipt = receiptForSession(prior.data);
@@ -260,7 +261,7 @@ class ExamSubmissionService {
     const durableSave = this.firebaseDatabaseInstance.writeData(finalPath, finalFirebasePayloadObject, prior.etag);
     if (!durableSave.success) {
       const concurrentReceipt = durableSave.conflict && receiptForSession(durableSave.data);
-      if (!concurrentReceipt) return studentServiceUnavailable_();
+      if (!concurrentReceipt) return studentServiceUnavailable_(durableSave);
       this.finishSession_(studentSession);
       return concurrentReceipt;
     }
@@ -334,11 +335,22 @@ function startUjian(nisn, sessionToken) {
 }
 
 function pingSimpanJawaban(nisn, jawabanJson, sessionToken) {
-  const sessionError = checkStudentCredential_(nisn, sessionToken);
-  if (sessionError) return sessionError;
   if (typeof jawabanJson !== 'string' || jawabanJson.length > 200000) return {success:false,message:'Ukuran jawaban tidak valid.'};
+  const studentId = normalizeStudentId_(nisn);
+  if (!studentId || typeof sessionToken !== 'string' || !/^[0-9a-f-]{72}$/i.test(sessionToken)) return invalidStudentSession_();
+  const cache = CacheService.getScriptCache();
+  const snapshotKey = 'AUTOSAVE_ACK_' + credentialHash_(studentId + ':' + sessionToken);
+  const snapshot = credentialHash_(jawabanJson);
+  // Acknowledge an already accepted snapshot without writing it again.
+  if (cache.get(snapshotKey) === snapshot) return {success: true};
+  const sessionError = checkStudentCredential_(studentId, sessionToken);
+  if (sessionError) return sessionError;
   const examAutoSaveManagerInstance = new ExamAutoSaveService();
-  return examAutoSaveManagerInstance.executeTemporarySave(nisn, jawabanJson);
+  const result = examAutoSaveManagerInstance.executeTemporarySave(studentId, jawabanJson);
+  if (result.success) {
+    try { cache.put(snapshotKey, snapshot, 300); } catch (error) { /* The save remains valid. */ }
+  }
+  return result;
 }
 
 function submitUjian(nisn, jawabanJson, logPelanggaran, urutanSoalJson, sessionToken) {

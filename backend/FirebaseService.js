@@ -135,6 +135,11 @@ function getFirebaseOAuthAccessToken_() {
 /**
  * FIREBASE DATABASE SERVICE
  */
+function isDailyUrlFetchQuota_(error) {
+  const message = String(error && error.message || '');
+  return /url\s*fetch/i.test(message) && /too many times for one day|daily quota|hari yang sama|kuota harian/i.test(message);
+}
+
 class FirebaseDatabaseService {
 
   constructor() {
@@ -162,8 +167,10 @@ class FirebaseDatabaseService {
    * Permintaan REST API Firebase.
    */
   requestFirebase_(method, pathString, dataObject, conditionalHeaders) {
-
+    const cache = CacheService.getScriptCache();
+    const backoffKey = 'FIREBASE_URLFETCH_DAILY_BACKOFF';
     try {
+      if (cache.get(backoffKey) === '1') return {success: false, quotaExceeded: true};
       const accessToken =
         getFirebaseOAuthAccessToken_();
 
@@ -199,7 +206,7 @@ class FirebaseDatabaseService {
           response = UrlFetchApp.fetch(endpointUrl, requestOptions);
           if (method !== 'get' || ![429, 500, 502, 503, 504].includes(response.getResponseCode()) || attempt === 2) break;
         } catch (networkError) {
-          if (method !== 'get' || attempt === 2) throw networkError;
+          if (isDailyUrlFetchQuota_(networkError) || method !== 'get' || attempt === 2) throw networkError;
         }
         Utilities.sleep(400 * (attempt + 1) + Math.floor(Math.random() * 300));
       }
@@ -253,6 +260,10 @@ class FirebaseDatabaseService {
       console.error(
         'Firebase request gagal: ' + error.message
       );
+      if (isDailyUrlFetchQuota_(error)) {
+        try { cache.put(backoffKey, '1', 120); } catch (cacheError) { /* Retry when the cache recovers. */ }
+        return {success: false, quotaExceeded: true, message: error.message};
+      }
 
       return {
         success: false,

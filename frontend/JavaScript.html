@@ -203,10 +203,10 @@
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
         const result = await api.call(method, ...args, {silent: true});
-        if (!result.retryable || attempt === maxAttempts) return result;
+        if (!result.retryable || result.quotaExceeded || attempt === maxAttempts) return result;
       } catch (error) {
         const temporary = error.retryable ?? /too many|quota|try again|temporar|timed?\s*out|network|busy|sedang sibuk/i.test(error.message || '');
-        if (!temporary || error.sessionExpired || attempt === maxAttempts) throw error;
+        if (!temporary || error.sessionExpired || error.quotaExceeded || attempt === maxAttempts) throw error;
       }
       onRetry();
       const delay = attempt * 2000 + Math.floor(Math.random() * attempt * 3000);

@@ -154,6 +154,22 @@ test('Firebase outages do not expire student sessions or consume login attempts'
   assert.equal(f.context.startUjian('student-a','0'.repeat(72)).sessionExpired,true);
 });
 
+test('autosave retries of an unchanged accepted snapshot do not read or write Firebase again', () => {
+  const f = fixture();
+  const login = f.context.loginSiswa('student-a','EXAM-TOKEN');
+  const session = login.data.sessionToken;
+  const first = f.context.pingSimpanJawaban('student-a','{"Q1":"A"}',session);
+  assert.equal(first.success,true);
+  const baselineReads = f.firebase.reads;
+  const baselineWrites = f.writes.length;
+  assert.equal(f.context.pingSimpanJawaban('student-a','{"Q1":"A"}',session).success,true);
+  assert.equal(f.firebase.reads,baselineReads);
+  assert.equal(f.writes.length,baselineWrites);
+  const unauthorized = f.context.pingSimpanJawaban('student-a','{"Q1":"A"}','0'.repeat(72));
+  assert.equal(unauthorized.sessionExpired,true);
+  assert.equal(f.writes.length,baselineWrites);
+});
+
 test('submission retries return the durable receipt without rewriting answers or grading again', () => {
   const f = fixture();
   let graded = 0;

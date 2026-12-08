@@ -20,7 +20,7 @@ function schoolPublicApi_(event) {
     var result = methods[input.method].apply(null, input.args);
     // Klien portal versi lama keluar ke login jika startUjian mengembalikan kegagalan biasa.
     if (input.method === 'startUjian' && result && result.retryable) {
-      return schoolApiJson_({ok: false, retryable: true, error: result.message});
+      return schoolApiJson_({ok: false, retryable: true, quotaExceeded: result.quotaExceeded, error: result.message});
     }
     return schoolApiJson_({ok: true, result: result});
   } catch (error) { return schoolApiJson_({ok: false, error: String(error.message || 'Permintaan gagal.')}); }

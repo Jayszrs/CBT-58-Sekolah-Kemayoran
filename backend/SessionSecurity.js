@@ -17,7 +17,7 @@ function getStudentSession_(nisn, token, firebase, includeCompleted = false) {
   const id = normalizeStudentId_(nisn);
   if (!id || typeof token !== 'string' || !/^[0-9a-f-]{72}$/i.test(token)) return {error: invalidStudentSession_()};
   const response = (firebase || new FirebaseDatabaseService()).readData('sesi_siswa/' + id, includeCompleted);
-  if (!response.success || (includeCompleted && !response.etag)) return {error: studentServiceUnavailable_()};
+  if (!response.success || (includeCompleted && !response.etag)) return {error: studentServiceUnavailable_(response)};
   const session = response.data;
   const valid = session && (session.status === 'Aktif' || (includeCompleted && session.status === 'Selesai')) &&
     Number(session.auth_expiry) > Date.now() &&
@@ -33,7 +33,10 @@ function verifyStudentCredential_(nisn, token) {
   return !checkStudentCredential_(nisn, token);
 }
 
-function studentServiceUnavailable_() {
+function studentServiceUnavailable_(response) {
+  if (response?.quotaExceeded) {
+    return {success: false, retryable: true, quotaExceeded: true, message: 'Batas koneksi harian server ujian tercapai. Silakan coba lagi setelah layanan pulih.'};
+  }
   return { success: false, retryable: true, message: 'Server ujian sedang sibuk. Silakan coba lagi sebentar.' };
 }
 

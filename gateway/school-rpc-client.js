@@ -15,7 +15,10 @@ function schoolRpcRunner(success, failure, userObject) {
           try { wire = await response.json(); }
           catch { throw Object.assign(new Error('Respons server ujian tidak tersedia.'), {retryable: retryableStatus}); }
           if (!response.ok || !wire.ok) {
-            throw Object.assign(new Error(wire.error || 'Permintaan gagal.'), {retryable: wire.retryable ?? retryableStatus});
+            throw Object.assign(new Error(wire.error || 'Permintaan gagal.'), {
+              retryable: wire.retryable ?? retryableStatus,
+              quotaExceeded: wire.quotaExceeded === true
+            });
           }
           if (success) success(wire.result, userObject);
         })

@@ -86,7 +86,7 @@ class StudentAuthenticationService {
     };
     const sessionPathString = 'sesi_siswa/' + currentStudentData.nisn;
     const sessionRead = this.firebaseDatabaseInstance.readData(sessionPathString, true);
-    if (!sessionRead.success || !sessionRead.etag) return studentServiceUnavailable_();
+    if (!sessionRead.success || !sessionRead.etag) return studentServiceUnavailable_(sessionRead);
 
     const schoolId = getSchoolMetadata_().schoolId;
     const sessionHash = credentialHash_(sessionToken);
@@ -106,7 +106,7 @@ class StudentAuthenticationService {
     });
     const update = this.firebaseDatabaseInstance.writeData(sessionPathString, sessionUpdate, sessionRead.etag);
     if (update.conflict) return existingLogin(update.data) || studentServiceUnavailable_();
-    if (!update.success) return studentServiceUnavailable_();
+    if (!update.success) return studentServiceUnavailable_(update);
 
     try {
       studentDataSheet.getRange(studentRowIndex, 5).setValue('Aktif');
