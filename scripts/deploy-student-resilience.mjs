@@ -72,14 +72,26 @@ function mergeSource(name, source, oldSource, newSource) {
 
 async function verifyPublicApp(school) {
   const rpc = async (method,args) => {
-    const response = await fetch(school.webapp_url,{
-      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({method,args}),
-      signal:AbortSignal.timeout(35000)
-    });
-    if (!response.ok) throw Error('Web app merespons HTTP '+response.status);
-    const wire = await response.json();
-    if (!wire.ok) throw Error('Web app gagal memproses '+method);
-    return wire.result;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      let response;
+      try {
+        response = await fetch(school.webapp_url,{
+          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({method,args}),
+          signal:AbortSignal.timeout(35000)
+        });
+      } catch (error) {
+        if (attempt === 3) throw Error('Koneksi web app gagal saat '+method,{cause:error});
+      }
+      if (response?.ok) {
+        const wire = await response.json();
+        if (!wire.ok) throw Error('Web app gagal memproses '+method);
+        return wire.result;
+      }
+      if (response && (attempt === 3 || ![429,500,502,503,504].includes(response.status))) {
+        throw Error('Web app merespons HTTP '+response.status+' saat '+method);
+      }
+      await wait(1200 * attempt + Math.floor(Math.random() * 500));
+    }
   };
   const boot = await rpc('bootstrap',[{}]);
   if (boot.config?.schoolId !== school.school_id) throw Error('Identitas sekolah pada web app berbeda.');
