@@ -1031,7 +1031,7 @@ async function uploadImageInput(input, fallbackRef, filenamePrefix) {
 
   const response = await api.call('executeAdminAction', AppStore.user.data.token, 'uploadImage', { base64Data: compressedBase64, filename: filename });
   if (!response || !response.success || !response.url) {
-    throw new Error(response && response.message ? response.message : 'Gagal mengunggah gambar ke Google Drive.');
+    throw new Error(response && response.message ? response.message : 'Gagal mengunggah gambar soal.');
   }
   return response.url;
 }
@@ -1667,6 +1667,7 @@ function getQuestionColumnIndex(headers, aliases) {
 function normalizeExcelDriveReference(value) {
   const raw = String(value == null ? '' : value).trim();
   if (!raw) return '';
+  if (/^CBT_MEDIA:SCH\d{3}:[a-f0-9]{64}\.(png|jpg|webp)$/.test(raw)) return raw;
   if (raw.indexOf('DRIVE_ID:') === 0) return raw;
   let match = raw.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
   if (!match) match = raw.match(/[?&]id=([a-zA-Z0-9_-]+)/i);

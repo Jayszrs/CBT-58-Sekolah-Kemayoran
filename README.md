@@ -34,7 +34,7 @@ Siswa dapat memilih sekolah di portal ujian bersama Google Apps Script. Halaman 
 
 [Portal cadangan siswa](https://cbt-student-backup.cbt58-kemayoran-7e1b3e.workers.dev/) menyediakan direktori statis 60 sekolah jika halaman direktori Apps Script sulit dibuka. Login, soal, dan jawaban tetap diproses melalui web app resmi tiap sekolah. Untuk menyediakan direktori yang sama di hosting web lain, jalankan `node scripts/build-student-backup.mjs` lalu unggah `dist/student-backup/index.html` ke folder publik hosting. Pada InfinityFree foldernya `htdocs`. Gunakan URL HTTPS.
 
-[Portal CBT InfinityFree](https://cbt60sekolahkemayoran.wuaze.com/) membuka halaman siswa PHP masing-masing sekolah. Tautan langsung mengikuti bentuk `/cbt-php/portal.php?s=SCH001`. Tautan lama seperti `/sekolah/sch-001.html` juga menuju halaman PHP sekolah. Lihat [panduan InfinityFree](infinityfree/README.md) untuk menyiapkan aplikasi PHP dan database MySQL.
+[Portal CBT InfinityFree](https://cbt60sekolahkemayoran.wuaze.com/) membuka halaman siswa PHP masing-masing sekolah. Tautan langsung memakai nama sekolah, misalnya `/cbt-php/portal.php?s=sdn-kemayoran-01`. Tautan dengan kode `SCH001` dan alamat lama `/sekolah/sch-001.html` menuju halaman sekolah yang sama. Lihat [panduan InfinityFree](infinityfree/README.md) untuk menyiapkan aplikasi PHP dan database MySQL.
 
 1. Buka URL Web App sekolah. Halaman siswa tersedia tanpa login Google.
 2. Pemilik menyelesaikan otorisasi Google aplikasi, termasuk izin Firebase dan email, sebelum operasional. Siswa tidak memberi izin Google.

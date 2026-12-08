@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {schoolPublicRecords} from './school-public-links.mjs';
 
 const project = new URL('../', import.meta.url);
 const read = file => fs.readFileSync(new URL(file, project), 'utf8');
@@ -9,6 +10,10 @@ const owner = new Map(jsonConfig('accounts').map(account => [account.account_id,
 const schools = [...jsonConfig('schools'),...jsonConfig('direct-school-deployments')];
 if (schools.length!==60 || new Set(schools.map(s=>s.school_id)).size!==60 ||
     schools.some(s=>!/^SCH\d{3}$/.test(s.school_id))) throw Error('Inventaris harus berisi 60 sekolah unik.');
+const slugs = new Map(schoolPublicRecords(schools, '').map(school => [school.id, school.slug]));
+if (new Set(slugs.values()).size !== schools.length || [...slugs.values()].some(slug => !/^[a-z0-9-]+$/.test(slug))) {
+  throw Error('Alamat sekolah harus unik dan valid.');
+}
 
 // PHP supplies these values with JSON_HEX_TAG and JSON_THROW_ON_ERROR.
 const embedded = {
@@ -41,7 +46,7 @@ fs.mkdirSync(output, {recursive: true});
 fs.writeFileSync(new URL('school.php', output), withTransport(school));
 fs.writeFileSync(new URL('central.php', output), withTransport(read('admin-central/CentralPage.html')));
 const records = schools.map(s => [s.school_id,{
-  schoolId:s.school_id, schoolName:s.school_name, account:s.account_id, owner:owner.get(s.account_id),
+  schoolId:s.school_id, schoolName:s.school_name, slug:slugs.get(s.school_id), account:s.account_id, owner:owner.get(s.account_id),
   spreadsheet:s.spreadsheet_url ?? '',drive:s.drive_folder_url ?? '',
   schoolTheme:{primary:s.theme_primary ?? '#102c62',hover:s.theme_hover ?? '#173e7b',accent:s.theme_accent ?? '#1b61c0',
     background:s.theme_background ?? '#f1f5fb',onPrimary:s.theme_on_primary ?? '#ffffff'}
@@ -51,11 +56,11 @@ fs.writeFileSync(new URL('schools.php', output), `<?php return json_decode('${me
 const directory = read('admin-central/StudentPortal.html').replace(
   /<\? schools\.forEach\(function\(school\) \{ \?>[\s\S]+?<\? \}\); \?>/,
   `<?php foreach ($schools as $id=>$school): if ($id==='SCH999') continue; ?>
-        <li><a href="portal.php?s=<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>"><span><?= htmlspecialchars($school['schoolName'], ENT_QUOTES, 'UTF-8') ?></span><small>SCH-<?= substr($id,3) ?></small></a></li>
+        <li><a href="portal.php?s=<?= rawurlencode($school['slug'] ?? $id) ?>"><span><?= htmlspecialchars($school['schoolName'], ENT_QUOTES, 'UTF-8') ?></span><small>SCH-<?= substr($id,3) ?></small></a></li>
       <?php endforeach; ?>`).replace('<h1>Portal Ujian Siswa</h1>','<h1>Portal Ujian Siswa</h1><p><a style="color:inherit" href="portal.php?page=admin">Super Admin</a></p>');
 if (directory.includes('<? schools')) throw Error('Templat direktori berubah.');
 fs.writeFileSync(new URL('directory.php', output),directory);
-for (const file of ['portal.php','app.php','student.php','admin.php','grading.php']) {
+for (const file of ['portal.php','app.php','student.php','admin.php','admin-import.php','grading.php','media.php','results.php']) {
   fs.copyFileSync(new URL('infinityfree/'+file,project),new URL(file,output));
 }
 console.log('Templat PHP untuk tampilan sekolah dan Super Admin tersedia di dist/infinityfree-ui.');

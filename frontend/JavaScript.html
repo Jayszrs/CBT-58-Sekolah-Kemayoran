@@ -88,7 +88,7 @@
   }
 
 
-  function navigateTo(componentId) {
+  function navigateTo(componentId, options) {
 
     if (AppStore.state.examTimer) {
       clearInterval(AppStore.state.examTimer);
@@ -142,7 +142,7 @@
     else if (componentId === 'admin-soal') initAdminSoal();
     else if (componentId === 'admin-siswa') initAdminSiswa();
     else if (componentId === 'admin-ujian') initAdminUjian();
-    else if (componentId === 'admin-nilai') initAdminNilai();
+    else if (componentId === 'admin-nilai') initAdminNilai(options);
   }
 
 

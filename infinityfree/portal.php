@@ -1,9 +1,14 @@
 <?php
 declare(strict_types=1);
 
+if (!defined('CBT_HOST_DIR')) define('CBT_HOST_DIR',__DIR__);
+
 require __DIR__.'/app.php';
 require __DIR__.'/student.php';
 require __DIR__.'/admin.php';
+require __DIR__.'/admin-import.php';
+require __DIR__.'/results.php';
+require __DIR__.'/media.php';
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
@@ -31,7 +36,7 @@ function cbtCentral(CbtApp $app,string $method,array $args): array
             $schools=[];
             foreach ($app->schools as $id=>$school) {
                 if ($id==='SCH999') continue;
-                $url='portal.php?s='.$id;
+                $url='portal.php?s='.rawurlencode($school['slug'] ?? $id);
                 $schools[]=['code'=>'SCH-'.substr($id,3),'name'=>$school['schoolName'],'account'=>$school['account'],
                     'owner'=>'','color'=>$school['schoolTheme']['primary'] ?? '', 'centralAccess'=>true,
                     'webapp'=>$url,'spreadsheet'=>$school['spreadsheet'] ?: $url.'&admin=1','drive'=>$school['drive'] ?: $url.'&admin=1'];
@@ -41,7 +46,7 @@ function cbtCentral(CbtApp $app,string $method,array $args): array
             $school=str_replace('-','',(string)($args[1] ?? ''));
             if (!isset($app->schools[$school]) || $school==='SCH999') return cbtFailure('Sekolah tidak ditemukan.');
             $ticket=$app->issue($school,'handoff','superadmin',60000);
-            return ['success'=>true,'url'=>'portal.php?s='.$school.'&admin=1&ticket='.$ticket];
+            return ['success'=>true,'url'=>'portal.php?s='.rawurlencode($app->schools[$school]['slug'] ?? $school).'&admin=1&ticket='.$ticket];
         case 'centralLogout':
             $app->revoke($session);
             return ['success'=>true];
@@ -72,12 +77,25 @@ function cbtRoutes(CbtApp $app,string $school,string $method,array $args): mixed
 
 try {
     $schools = require __DIR__.'/schools.php';
-    $settings = require __DIR__.'/settings.php';
-    $school = $_GET['s'] ?? '';
-    $central = ($_GET['page'] ?? '') === 'admin' && $school==='';
-    if (!is_string($school) || ($school!=='' && !isset($schools[$school]))) {
+    $settings = require CBT_HOST_DIR.'/settings.php';
+    $route = $_GET['s'] ?? '';
+    $school = is_string($route) ? $route : null;
+    if ($school !== null && $school !== '' && !isset($schools[$school])) {
+        $school = array_search($route, array_map(fn($record) => $record['slug'] ?? null, $schools), true);
+    }
+    if ($school === null || $school === false) {
         cbtWire(404,['ok'=>false,'error'=>'Sekolah tidak ditemukan.']);
     }
+    if ($school !== '' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && (isset($_GET['asset']) || isset($_GET['logo']))) {
+        cbtServeImage($settings,$school,$_GET);
+    }
+    if ($school !== '' && $route===$school && isset($schools[$school]['slug']) &&
+        ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && !isset($_GET['ticket'])) {
+        $admin=($_GET['admin'] ?? '')==='1'?'&admin=1':'';
+        header('Location: portal.php?s='.rawurlencode($schools[$school]['slug']).$admin,true,302);
+        exit;
+    }
+    $central = ($_GET['page'] ?? '') === 'admin' && $school==='';
     if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && $school==='' && !$central) {
         require __DIR__.'/directory.php';
         exit;
@@ -99,7 +117,10 @@ try {
         $body=json_decode($bytes,true,64,JSON_THROW_ON_ERROR);
         if (!is_string($body['method'] ?? null) || !is_array($body['args'] ?? null) || count($body['args'])>8) cbtWire(400,['ok'=>false]);
         $app=new CbtApp($db,$schools);
-        $result=$central?cbtCentral($app,$body['method'],$body['args']):cbtRoutes($app,$school,$body['method'],$body['args']);
+        if ($central) $result=cbtCentral($app,$body['method'],$body['args']);
+        elseif (in_array($body['method'],['getImageBase64','getMultipleImageBase64'],true)) {
+            $result=cbtImageLinks($app,$settings,$school,$body['method'],$body['args']);
+        } else $result=cbtRoutes($app,$school,$body['method'],$body['args']);
         cbtWire(200,['ok'=>true,'result'=>$result]);
     }
     if ($central) {
@@ -109,7 +130,8 @@ try {
     }
     $rpcUrl='portal.php?s='.$school;
     $schoolConfig=$schools[$school] + ['centralAdminUrl'=>$settings['origin'].$settings['base'].'/portal.php?page=admin','ownerGoogleLoginAvailable'=>false,
-        'autosaveIntervalMs'=>660000];
+        'autosaveIntervalMs'=>660000,'serverAdminLogout'=>true];
+    if ($logo=cbtLogoAsset($school)) $schoolConfig['logo_url']='portal.php?s='.$school.'&logo='.$logo;
     unset($schoolConfig['spreadsheet'],$schoolConfig['drive']);
     $urlParams=['admin'=>($_GET['admin'] ?? '')==='1'?'1':''];
     $centralLogin=null;

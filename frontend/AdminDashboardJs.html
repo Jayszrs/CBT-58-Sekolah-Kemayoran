@@ -40,6 +40,10 @@ function loadStatistik() {
 }
 
 function doAdminLogout() {
+  const token = AppStore.user?.data?.token;
+  if (token && APP_GLOBAL_CONFIG.serverAdminLogout) {
+    api.call('executeAdminAction', token, 'logoutAdmin', {}, {silent:true}).catch(() => {});
+  }
   AppStore.user = null;
   localStorage.removeItem('CBT_SESSION');
   navigateTo('admin-login');

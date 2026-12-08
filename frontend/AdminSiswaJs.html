@@ -250,7 +250,8 @@ function forceLogout(nisn) {
     document.body.style.cursor = 'wait';
     
     
-    api.call('executeAdminAction', AppStore.user.data.token, 'logoutSiswa', { nisn: nisn }).then(() => {
+    api.call('executeAdminAction', AppStore.user.data.token, 'logoutSiswa', { nisn: nisn }).then(result => {
+        if (!result?.success) throw Error(result?.message || 'Sesi siswa gagal diakhiri.');
         showToast('Telah dilogout.', 'success');
         
         
@@ -259,7 +260,7 @@ function forceLogout(nisn) {
           siswaList[idx].status = 'Offline';
         }
         renderTabelSiswa();
-    }).finally(() => {
+    }).catch(error => showToast(error.message, 'error')).finally(() => {
       document.body.style.cursor = originalText;
     });
   }
@@ -268,7 +269,7 @@ function forceLogout(nisn) {
 function resetAllStatus() {
   openConfirmModal(
     'Reset Semua Status',
-    'Yakin ingin mereset status <strong>Semua Siswa</strong> menjadi Offline? (Siswa yang sedang Aktif atau Selesai akan bisa login lagi)',
+    'Akhiri sesi aktif semua siswa? Jawaban yang sudah dikirim tetap tersimpan.',
     '<i class="fas fa-redo"></i> Lanjutkan Reset',
     () => {
       const originalText = document.body.style.cursor;

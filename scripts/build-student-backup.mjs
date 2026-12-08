@@ -22,7 +22,7 @@ if (!infinityfree && (routes.size !== 60 || schools.some(school =>
 
 const entities = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'};
 const escape = value => value.replace(/[&<>"]/g, char => entities[char]);
-const phpSchoolUrl = school => `/cbt-php/portal.php?s=${school.id}`;
+const phpSchoolUrl = school => `/cbt-php/portal.php?s=${encodeURIComponent(school.slug)}`;
 const links = schools.map(school => {
   const href = infinityfree ? phpSchoolUrl(school) : school.backend;
   return `      <li><a href="${href}" referrerpolicy="no-referrer"><span>${escape(school.name)}</span><small>${school.code}</small></a></li>`;

@@ -73,15 +73,6 @@ function cbtAttempt(CbtApp $app,array $session,bool $lock=false): array|false
         [$session['token_hash'],$session['school_id'],$session['account_id']])->fetch(PDO::FETCH_ASSOC);
 }
 
-function cbtHasImage(mixed $value): bool
-{
-    if (is_string($value)) return trim($value) !== '';
-    if (is_array($value) || $value instanceof stdClass) {
-        foreach ((array)$value as $item) if (cbtHasImage($item)) return true;
-    }
-    return false;
-}
-
 function cbtStart(CbtApp $app,array $session): array
 {
     $school = $session['school_id'];
@@ -94,8 +85,8 @@ function cbtStart(CbtApp $app,array $session): array
         $questions = $app->examQuestions($school,$config);
         if (!$questions) return cbtFailure('Soal ujian belum tersedia.');
         foreach ($questions as $q) {
-            if (cbtHasImage($q['url_gambar']) || cbtHasImage($q['opsi_gambar'])) {
-                return cbtFailure('Ujian ini menunggu migrasi gambar soal.');
+            foreach (cbtImageRefs([$q['url_gambar'],$q['opsi_gambar']]) as $ref) {
+                if (!cbtImageAsset($school,$ref)) return cbtFailure('Ada gambar soal yang belum tersedia. Hubungi admin sekolah.');
             }
         }
         if (in_array(gradeText($config['acak_soal'] ?? ''),['true','1'],true)) shuffle($questions);
@@ -129,6 +120,7 @@ function cbtSubmit(CbtApp $app,array $session,string $payload,stdClass $answers,
         unset($receipt['detailSkor']);
         $school = $session['school_id'];
         $app->schoolLock($school);
+        $grade['detailSkor']['__urutan_soal__']=array_column($questions,'id');
         $app->putRow($school,'Respon_Jawaban',[date('c'),$session['account_id'],$payload,$grade['skorObjektif'],0,
             $grade['nilaiAkhir'],$grade['butuhKoreksiEsai'] ? 'Belum Dikoreksi':'Selesai',$log,cbtUiJson($grade['detailSkor']),$questions[0]->mapel ?? '']);
         $app->query('UPDATE cbt_web_attempts SET receipt=?,draft=NULL WHERE token_hash=?',[cbtUiJson($receipt),$session['token_hash']]);
