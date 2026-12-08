@@ -1,0 +1,62 @@
+"Kode","Snapshot MySQL terverifikasi","Akun admin sumber terverifikasi","Data siswa","Kelas","Mata pelajaran","Bank soal","Paket soal","Hasil aktif","Arsip hasil"
+"SCH-001","Ya","Perlu password yang sedang aktif",110,4,2,60,0,31,3
+"SCH-002","Ya","Perlu password yang sedang aktif",40,2,2,60,1,13,1
+"SCH-003","Ya","Perlu password yang sedang aktif",77,3,2,60,0,34,1
+"SCH-004","Ya","Perlu password yang sedang aktif",17,1,2,60,0,16,1
+"SCH-005","Ya","Ya",80,3,2,60,0,26,1
+"SCH-006","Ya","Ya",80,3,2,60,1,2,2
+"SCH-007","Ya","Perlu password yang sedang aktif",91,3,2,60,1,31,1
+"SCH-008","Ya","Perlu password yang sedang aktif",31,1,2,60,1,15,1
+"SCH-009","Ya","Perlu password yang sedang aktif",116,4,2,60,2,33,2
+"SCH-010","Ya","Ya",120,4,2,60,1,17,1
+"SCH-011","Ya","Ya",55,2,2,60,1,21,2
+"SCH-012","Ya","Perlu password yang sedang aktif",53,2,2,60,3,15,23
+"SCH-013","Ya","Perlu password yang sedang aktif",32,1,2,60,1,16,1
+"SCH-014","Ya","Perlu password yang sedang aktif",57,2,2,60,1,20,1
+"SCH-015","Ya","Perlu password yang sedang aktif",51,2,2,60,1,22,1
+"SCH-016","Ya","Perlu password yang sedang aktif",57,2,2,60,1,21,2
+"SCH-017","Ya","Ya",51,2,2,60,1,17,1
+"SCH-018","Ya","Perlu password yang sedang aktif",71,3,2,60,1,23,1
+"SCH-019","Ya","Perlu password yang sedang aktif",84,3,2,60,1,23,1
+"SCH-020","Ya","Perlu password yang sedang aktif",94,4,2,60,1,39,1
+"SCH-021","Ya","Perlu password yang sedang aktif",52,2,2,60,1,19,2
+"SCH-022","Ya","Ya",121,4,2,60,1,38,1
+"SCH-023","Ya","Perlu password yang sedang aktif",122,4,2,60,1,20,1
+"SCH-024","Ya","Perlu password yang sedang aktif",39,4,2,60,1,23,1
+"SCH-025","Ya","Perlu password yang sedang aktif",56,2,2,60,1,20,1
+"SCH-026","Ya","Ya",63,2,2,60,1,79,2
+"SCH-027","Ya","Perlu password yang sedang aktif",32,1,2,60,1,36,1
+"SCH-028","Ya","Ya",75,3,2,60,1,9,1
+"SCH-029","Ya","Ya",59,2,2,60,1,51,1
+"SCH-030","Ya","Perlu password yang sedang aktif",55,2,2,60,1,54,1
+"SCH-031","Ya","Perlu password yang sedang aktif",57,2,2,90,1,21,2
+"SCH-032","Ya","Perlu password yang sedang aktif",116,6,2,90,1,19,1
+"SCH-033","Ya","Perlu password yang sedang aktif",57,2,2,60,0,15,6
+"SCH-034","Ya","Ya",90,3,2,60,1,29,1
+"SCH-035","Ya","Perlu password yang sedang aktif",103,4,2,60,1,24,1
+"SCH-036","Ya","Perlu password yang sedang aktif",65,4,2,60,1,32,1
+"SCH-037","Ya","Perlu password yang sedang aktif",76,3,2,60,1,45,1
+"SCH-038","Ya","Ya",11,1,2,60,1,10,0
+"SCH-039","Ya","Perlu password yang sedang aktif",64,2,2,60,1,39,1
+"SCH-040","Ya","Ya",8,1,2,60,1,0,1
+"SCH-041","Ya","Perlu password yang sedang aktif",24,1,2,60,1,24,1
+"SCH-042","Ya","Perlu password yang sedang aktif",12,1,2,60,1,13,1
+"SCH-043","Ya","Ya",10,1,2,60,1,9,1
+"SCH-044","Ya","Ya",24,1,2,60,1,23,1
+"SCH-045","Ya","Ya",48,2,2,60,0,50,1
+"SCH-046","Ya","Ya",7,1,2,60,1,0,1
+"SCH-047","Ya","Ya",33,1,2,60,1,34,1
+"SCH-048","Ya","Ya",9,1,2,60,1,8,1
+"SCH-049","Ya","Perlu password yang sedang aktif",14,1,2,60,1,13,1
+"SCH-050","Ya","Perlu password yang sedang aktif",9,1,2,60,1,6,1
+"SCH-051","Ya","Perlu password yang sedang aktif",11,1,2,60,0,10,1
+"SCH-052","Ya","Perlu password yang sedang aktif",76,2,2,60,0,73,1
+"SCH-053","Ya","Ya",32,1,2,60,0,32,0
+"SCH-054","Ya","Ya",11,1,2,60,1,0,1
+"SCH-055","Ya","Perlu password yang sedang aktif",20,2,2,60,0,20,1
+"SCH-056","Ya","Ya",52,4,2,60,2,0,75
+"SCH-057","Ya","Ya",94,3,2,60,2,74,1
+"SCH-058","Ya","Ya",1,1,2,60,2,0,1
+"SCH-059","Ya","Ya",1,0,0,60,1,0,1
+"SCH-060","Ya","Ya",50,2,2,60,1,0,51
+"TOTAL",60,25,3226,133,118,3660,56,1407,218

@@ -19,6 +19,7 @@ reports/portal-58-schools.zip
 /.wrangler/
 /dist/student-backup/
 /dist/infinityfree/
+/dist/infinityfree-ui/
 /dist/cbt-infinityfree.zip
 /cloudflare-pilot/generated/
 /cloudflare-pilot/.wrangler/
