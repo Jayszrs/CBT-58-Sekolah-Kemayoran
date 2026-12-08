@@ -1,0 +1,131 @@
+<?php
+declare(strict_types=1);
+
+require __DIR__.'/app.php';
+require __DIR__.'/student.php';
+require __DIR__.'/admin.php';
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: no-referrer');
+header("Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+
+function cbtWire(int $status,array $body): never
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    echo cbtUiJson($body);
+    exit;
+}
+
+function cbtCentral(CbtApp $app,string $method,array $args): array
+{
+    if ($method==='centralLogin') {
+        if (($args[0] ?? '')!=='superadmin') return cbtFailure('Username atau password salah.');
+        return cbtAdminLogin($app,'CENTRAL','superadmin',$args[1] ?? '');
+    }
+    if ($method==='centralOwnerLogin') return cbtFailure('Gunakan username dan password Super Admin.');
+    $session=$app->session($args[0] ?? null,'CENTRAL','superadmin');
+    if (!$session) return cbtExpired();
+    switch($method) {
+        case 'centralSchools':
+            $schools=[];
+            foreach ($app->schools as $id=>$school) {
+                if ($id==='SCH999') continue;
+                $url='portal.php?s='.$id;
+                $schools[]=['code'=>'SCH-'.substr($id,3),'name'=>$school['schoolName'],'account'=>$school['account'],
+                    'owner'=>'','color'=>$school['schoolTheme']['primary'] ?? '', 'centralAccess'=>true,
+                    'webapp'=>$url,'spreadsheet'=>$school['spreadsheet'] ?: $url.'&admin=1','drive'=>$school['drive'] ?: $url.'&admin=1'];
+            }
+            return ['success'=>true,'schools'=>$schools,'ownerEmail'=>'superadmin'];
+        case 'centralOpenSchool':
+            $school=str_replace('-','',(string)($args[1] ?? ''));
+            if (!isset($app->schools[$school]) || $school==='SCH999') return cbtFailure('Sekolah tidak ditemukan.');
+            $ticket=$app->issue($school,'handoff','superadmin',60000);
+            return ['success'=>true,'url'=>'portal.php?s='.$school.'&admin=1&ticket='.$ticket];
+        case 'centralLogout':
+            $app->revoke($session);
+            return ['success'=>true];
+        case 'centralChangePassword':
+            $new=$args[2] ?? '';
+            if (!is_string($new)||strlen($new)<14||strlen($new)>256||
+                !$app->verify('CENTRAL','superadmin','superadmin',(string)($args[1] ?? ''))) {
+                return cbtFailure('Password lama atau panjang password baru tidak valid.');
+            }
+            $app->transaction(fn()=>cbtReplacePassword($app,'CENTRAL','superadmin',$new));
+            return ['success'=>true,'token'=>$app->issue('CENTRAL','superadmin','superadmin',1800000)];
+        default: return cbtFailure('Operasi Super Admin tidak dikenal.');
+    }
+}
+
+function cbtRoutes(CbtApp $app,string $school,string $method,array $args): mixed
+{
+    if (in_array($method,['loginSiswa','startUjian','pingSimpanJawaban','submitUjian'],true)) return cbtStudent($app,$school,$method,$args);
+    if ($method==='executeAdminAction') return cbtAdminAction($app,$school,$args);
+    if ($method==='checkAdminLoginStatus') return ['success'=>true];
+    if ($method==='loginAdmin' && gradeText($args[1] ?? 'admin')==='admin') {
+        $result=cbtAdminLogin($app,$school,'admin',$args[0] ?? '');
+        if (isset($result['token'])) return ['success'=>true,'sessionToken'=>$result['token']];
+        return $result;
+    }
+    return cbtFailure('Operasi sekolah belum tersedia.');
+}
+
+try {
+    $schools = require __DIR__.'/schools.php';
+    $settings = require __DIR__.'/settings.php';
+    $school = $_GET['s'] ?? '';
+    $central = ($_GET['page'] ?? '') === 'admin' && $school==='';
+    if (!is_string($school) || ($school!=='' && !isset($schools[$school]))) {
+        cbtWire(404,['ok'=>false,'error'=>'Sekolah tidak ditemukan.']);
+    }
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && $school==='' && !$central) {
+        require __DIR__.'/directory.php';
+        exit;
+    }
+    $rpc = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
+    $db=null;
+    if ($rpc || isset($_GET['ticket'])) {
+        $db=new PDO('mysql:host='.$settings['host'].';dbname='.$settings['database'].';charset=utf8mb4',
+            $settings['username'],$settings['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false]);
+    }
+    if ($rpc) {
+        if (!$central && $school==='') cbtWire(404,['ok'=>false]);
+        if (isset($_SERVER['HTTP_ORIGIN']) && $_SERVER['HTTP_ORIGIN'] !== $settings['origin']) {
+            cbtWire(403,['ok'=>false,'error'=>'Asal permintaan tidak valid.']);
+        }
+        if (!str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) cbtWire(415,['ok'=>false]);
+        $bytes=file_get_contents('php://input',false,null,0,5_000_001);
+        if (!$bytes || strlen($bytes)>5_000_000) cbtWire(413,['ok'=>false]);
+        $body=json_decode($bytes,true,64,JSON_THROW_ON_ERROR);
+        if (!is_string($body['method'] ?? null) || !is_array($body['args'] ?? null) || count($body['args'])>8) cbtWire(400,['ok'=>false]);
+        $app=new CbtApp($db,$schools);
+        $result=$central?cbtCentral($app,$body['method'],$body['args']):cbtRoutes($app,$school,$body['method'],$body['args']);
+        cbtWire(200,['ok'=>true,'result'=>$result]);
+    }
+    if ($central) {
+        $rpcUrl='portal.php?page=admin';
+        require __DIR__.'/central.php';
+        exit;
+    }
+    $rpcUrl='portal.php?s='.$school;
+    $schoolConfig=$schools[$school] + ['centralAdminUrl'=>$settings['origin'].$settings['base'].'/portal.php?page=admin','ownerGoogleLoginAvailable'=>false,
+        'autosaveIntervalMs'=>660000];
+    unset($schoolConfig['spreadsheet'],$schoolConfig['drive']);
+    $urlParams=['admin'=>($_GET['admin'] ?? '')==='1'?'1':''];
+    $centralLogin=null;
+    if (isset($_GET['ticket']) && $urlParams['admin']==='1') {
+        $app=new CbtApp($db,$schools);
+        $session=$app->session($_GET['ticket'],$school,'handoff');
+        if ($session && $app->revoke($session)) {
+            $centralLogin=['role'=>'admin','data'=>['token'=>$app->issue($school,'admin','superadmin',1800000)]];
+        }
+    }
+    require __DIR__.'/school.php';
+} catch(Throwable $error) {
+    error_log('CBT PHP request failed: '.$error->getCode());
+    if (($school ?? '')==='SCH999' && isset($settings['qa_digest']) &&
+        hash_equals($settings['qa_digest'],hash('sha256',$_SERVER['HTTP_X_CBT_IMPORT'] ?? ''))) {
+        cbtWire(503,['ok'=>false,'error'=>$error->getMessage()]);
+    }
+    cbtWire(503,['ok'=>false,'retryable'=>true,'error'=>'Server ujian belum bisa memproses permintaan.']);
+}

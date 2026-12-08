@@ -61,6 +61,14 @@ try {
                 ->fetchAll(PDO::FETCH_KEY_PAIR);
             respond(200, ['ok' => true, 'schools' => $schools, 'records' => $records, 'credentials' => $credentials]);
 
+        case 'purgeFixture':
+            $db->beginTransaction();
+            foreach (['cbt_web_attempts','cbt_web_sessions','cbt_import_credentials','cbt_import_records','cbt_import_schools'] as $table) {
+                $db->exec("DELETE FROM $table WHERE school_id='SCH999'");
+            }
+            $db->commit();
+            respond(200, ['ok' => true]);
+
         case 'school':
             $school = $body['school'] ?? [];
             $id = $school['id'] ?? '';
