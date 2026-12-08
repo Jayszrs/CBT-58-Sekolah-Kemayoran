@@ -4,6 +4,10 @@ Pilot menjalankan halaman siswa yang sama dengan CBT di aplikasi utama. Direktor
 
 Pilot ini memakai akun dan soal sintetis. Jadwal dan data siswa aktif tetap berada di aplikasi yang sekarang. Data uji hanya dibuat oleh skrip seed di lingkungan yang dipilih. Skrip menghasilkan password acak dan menyimpan daftar akun di `generated/test-students.json`, yang diabaikan oleh Git. Akses admin, gambar privat, dan pemindahan data ujian produksi belum termasuk dalam pilot.
 
+## Penerbitan dan hasil uji
+
+[Portal pilot CBT](https://cbt-student-pilot.cbt58-kemayoran-7e1b3e.workers.dev/) diterbitkan 8 Desember 2026 dengan D1 di wilayah APAC. Pada versi `fcc03da4-feef-420a-a7f9-e122409bebc2`, uji live memproses 120 peserta sintetis di 60 sekolah dengan maksimal 25 permintaan bersamaan per tahap. Semua 480 permintaan berhasil pada percobaan pertama. Persentil ke-95 waktu respons klien masing-masing 354 ms untuk login, 328 ms untuk memuat soal, 289 ms untuk autosave, dan 275 ms untuk submit. Uji Chrome SCH-019 berhasil menampilkan nilai 100 setelah pengiriman.
+
 ## Verifikasi dengan Node.js 22.16+
 
 ```sh
