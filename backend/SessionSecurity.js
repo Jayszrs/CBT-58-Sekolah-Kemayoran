@@ -46,7 +46,8 @@ function invalidStudentSession_() {
 
 function issueAdminSession_(passwordHash) {
   const token = 'ADMIN:' + newOpaqueCredential_();
-  const data = {school_id:getSchoolMetadata_().schoolId,password_hash:passwordHash,expires_at:Date.now()+1800000};
+  const generation = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD_GENERATION') || '';
+  const data = {school_id:getSchoolMetadata_().schoolId,password_hash:passwordHash,generation,expires_at:Date.now()+1800000};
   CacheService.getScriptCache().put('ADMIN_TOKEN_' + credentialHash_(token), JSON.stringify(data), 1800);
   return token;
 }
@@ -58,8 +59,10 @@ function verifyAdminCredential_(token) {
   if (!/^ADMIN:[0-9a-f-]{72}$/i.test(token)) return false;
   try {
     const data = JSON.parse(CacheService.getScriptCache().get('ADMIN_TOKEN_' + credentialHash_(token)) || 'null');
+    const props = PropertiesService.getScriptProperties();
     return !!data && data.school_id === getSchoolMetadata_().schoolId && data.expires_at > Date.now() &&
-      data.password_hash === PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD');
+      data.password_hash === props.getProperty('ADMIN_PASSWORD') &&
+      (data.generation || '') === (props.getProperty('ADMIN_PASSWORD_GENERATION') || '');
   } catch (error) { return false; }
 }
 

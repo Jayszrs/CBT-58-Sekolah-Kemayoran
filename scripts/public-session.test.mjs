@@ -13,19 +13,22 @@ function fixture() {
   const etagFor = value => JSON.stringify(value ?? null);
   const studentRows=[['student-a','student-b','Kelas 1','student-password-123','Offline']];
   const config=[['ujian_aktif','true'],['token_harian','EXAM-TOKEN'],['durasi_menit','60']];
-  const dataSheet={getLastRow:()=>studentRows.length+1,getRange:(row,column,count,width)=>({
+  const dataSheet={getLastRow:()=>studentRows.length+1,getDataRange:()=>({getValues:()=>[['NISN','Nama','Kelas','Password','Status Login'],...studentRows]}),getRange:(row,column,count,width)=>({
     createTextFinder:value=>({matchEntireCell:()=>({findNext:()=>{
       const index=studentRows.findIndex(r=>r[0]===value);
       return index<0?null:{getRow:()=>index+2};
     }})}),
     getValues:()=>[studentRows[row-2].slice(column-1,column-1+(width||1))],
+    setNumberFormat(){return this;},
     setValue:value=>{studentRows[row-2][column-1]=value;},
   })};
   const context=vm.createContext({
     console,Date,activeEmail:'',schoolId:'SCH001',
-    getSchoolMetadata_:()=>({schoolId:context.schoolId,ownerEmail:'owner@example.com'}),
+    getSchoolMetadata_:()=>({schoolId:context.schoolId,schoolName:'SD Uji Coba',ownerEmail:'owner@example.com'}),
     getOrCreateSpreadsheet_:()=>({getSheetByName:name=>name==='Data_Siswa'?dataSheet:{getDataRange:()=>({getValues:()=>config})}}),
-    PropertiesService:{getScriptProperties:()=>({getProperty:key=>props.get(key),setProperty:(key,value)=>props.set(key,value)})},
+    PropertiesService:{getScriptProperties:()=>({getProperty:key=>props.get(key),setProperty:(key,value)=>props.set(key,value),setProperties:values=>Object.entries(values).forEach(([key,value])=>props.set(key,value))})},
+    LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
+    SpreadsheetApp:{flush(){}},
     CacheService:{getScriptCache:()=>({get:key=>cache.get(key),put:(key,value)=>cache.set(key,value),remove:key=>cache.delete(key)})},
     Session:{getActiveUser:()=>({getEmail:()=>context.activeEmail}),getScriptTimeZone:()=>'Asia/Jakarta'},
     Utilities:{DigestAlgorithm:{SHA_256:'sha256'},getUuid:randomUUID,computeDigest:(_,value)=>[...createHash('sha256').update(String(value)).digest()],formatDate:()=> '2026-12-08 09:00:00'},
@@ -95,6 +98,37 @@ test('a central password submitted to a school cannot authenticate or reset its 
   assert.equal(result.centralAccessUnavailable,true);
   assert.match(result.message,/belum diaktifkan/);
   assert.equal(f.props.get('ADMIN_PASSWORD'),'unchanged-school-password-hash');
+});
+
+test('a default admin reset requires a verified owner or central session and revokes sessions even when repeated',()=>{
+  const f=fixture(), c=f.context;
+  const password='sdujicoba123';
+  f.props.set('ADMIN_PASSWORD',c.credentialHash_(password));
+  const prior=c.loginAdmin(password,'admin').sessionToken;
+  assert.equal(c.resetSchoolAdminPasswordForOwner().success,false);
+  assert.equal(c.executeAdminAction(prior,'resetSchoolAdminPassword',{}).success,false);
+  c.verifyCentralSchoolSession_=token=>token==='CENTRAL:verified-test';
+  assert.equal(c.executeAdminAction('CENTRAL:verified-test','resetSchoolAdminPassword',{}).success,true);
+  assert.equal(c.verifyAdminCredential_(prior),false);
+  const current=c.loginAdmin(password,'admin').sessionToken;
+  c.activeEmail='owner@example.com';
+  assert.equal(c.resetSchoolAdminPasswordForOwner().success,true);
+  assert.equal(c.verifyAdminCredential_(current),false);
+});
+
+test('student password reset updates just the named student and clears attempts',()=>{
+  const f=fixture(), c=f.context;
+  f.props.set('ADMIN_PASSWORD',c.credentialHash_('secure-school-password'));
+  const token=c.loginAdmin('secure-school-password','admin').sessionToken;
+  const failureKey='STUDENT_LOGIN_FAIL_'+c.credentialHash_('student-a');
+  f.cache.set(failureKey,8);
+  assert.equal(c.executeAdminAction('', 'resetStudentPassword', {nisn:'student-a'}).success,false);
+  assert.equal(c.executeAdminAction(token,'resetStudentPassword',{nisn:'other-student'}).success,false);
+  assert.equal(c.executeAdminAction(token,'resetStudentPassword',{nisn:'student-a'}).success,true);
+  assert.deepEqual(f.studentRows[0],['student-a','student-b','Kelas 1','studentb123','Offline']);
+  assert.equal(f.cache.has(failureKey),false);
+  assert.equal(c.loginSiswa('student-a','student-password-123').success,false);
+  assert.equal(c.loginSiswa('student-a','studentb123').success,true);
 });
 
 test('student login returns an opaque credential and stores only its hash',()=>{

@@ -7,6 +7,28 @@ function initAdminDashboard() {
   
   loadStatistik();
   if (APP_GLOBAL_CONFIG.ownerGoogleLoginAvailable) checkOwnerFirebasePermission();
+  if (typeof INITIAL_URL_PARAMS !== 'undefined' && INITIAL_URL_PARAMS.reset_admin === '1' &&
+      AppStore.user.data.token.startsWith('CENTRAL:')) {
+    delete INITIAL_URL_PARAMS.reset_admin;
+    confirmSchoolAdminPasswordReset();
+  }
+}
+
+function confirmSchoolAdminPasswordReset() {
+  openConfirmModal(
+    'Reset password admin sekolah ini',
+    'Password admin akan kembali ke nama sekolah tanpa spasi dan tanda baca, dalam huruf kecil, diikuti 123.',
+    'Reset password',
+    async () => {
+      try {
+        const result = await api.call('executeAdminAction', AppStore.user.data.token, 'resetSchoolAdminPassword', {});
+        if (!result.success) throw Error(result.message);
+        showToast('Password admin sekolah sudah kembali ke password awal.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Reset password gagal.', 'error');
+      }
+    }
+  );
 }
 
 function checkOwnerFirebasePermission() {
@@ -40,6 +62,10 @@ function loadStatistik() {
 }
 
 function doAdminLogout() {
+  const token = AppStore.user?.data?.token;
+  if (token && APP_GLOBAL_CONFIG.serverAdminLogout) {
+    api.call('executeAdminAction', token, 'logoutAdmin', {}, {silent:true}).catch(() => {});
+  }
   AppStore.user = null;
   localStorage.removeItem('CBT_SESSION');
   navigateTo('admin-login');

@@ -99,7 +99,7 @@ function centralSchools(token) {
   var config = centralConfig_();
   return {success: true, ownerEmail: config.ownerEmail, schools: getCentralSeed_().map(function(row) {
     return {code: row[0], name: row[1], account: row[2], owner: row[3], group: row[4], color: row[5],
-      spreadsheet: row[6], webapp: row[7], drive: row[8], status: row[9],
+      spreadsheet: row[6], webapp: row[7].replace(/^https:\/\/script\.google\.com\/macros\/s\//, 'https://script.google.com/a/~/macros/s/'), drive: row[8], status: row[9],
       centralAccess: !!config.schoolKeys[row[0].replace('-', '')]};
   })};
 }

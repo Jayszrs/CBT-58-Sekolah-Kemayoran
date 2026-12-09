@@ -1,0 +1,87 @@
+PC SERVER CBT 60 SEKOLAH
+Panduan spesifikasi dan publikasi via Cloudflare Tunnel
+
+1. SPESIFIKASI PC
+
+- CPU    Ryzen 9 7900 (12 core / 24 thread) atau setara.
+- RAM    64 GB, misalnya 2 x 32 GB.
+- SSD    2 x NVMe 1 TB dalam RAID 1. Kapasitas efektif sekitar 1 TB.
+- LAN    Ethernet Gigabit ke router atau switch. Sambungkan dengan kabel.
+- UPS    Sambungkan PC, modem/ONT, router, dan switch yang dipakai server.
+         Pilih daya dan lama baterai sesuai total watt perangkat.
+- OS     Ubuntu Server LTS dengan Apache, PHP-FPM, dan MySQL.
+
+Kalau sudah punya PC 8 core dan RAM 32 GB, gunakan dulu untuk simulasi.
+Spek di atas adalah titik awal untuk diuji pada beban sampai 5.000 siswa
+serentak. Simpan backup MySQL dan folder media di luar PC server.
+
+2. INTERNET DAN LISTRIK
+
+Ukur kecepatan upload dari PC yang akan dipakai. Sebagai patokan, jika
+5.000 siswa masing-masing memuat 1 MB dalam 2 menit, kebutuhan upload
+sekitar 333 Mbps sebelum overhead. Untuk skenario itu, mulai evaluasi
+paket dengan upload 500 Mbps dan ukur lagi saat siswa membuka soal.
+
+Untuk hari ujian, siapkan jalur internet kedua dari ISP berbeda. Jika
+PC utama rusak, portal baru bisa kembali lewat server cadangan yang
+sudah punya database dan gambar serta sudah diuji pemulihannya.
+
+3. JALANKAN CBT DI PC
+
+1. Pasang Ubuntu Server LTS, Apache, PHP-FPM dengan dukungan MySQL,
+   dan MySQL. Jalankan MySQL di localhost.
+2. Impor dump MySQL terbaru. Salin aplikasi, folder media lengkap dengan
+   media/migrated/manifest.json, dan file ExcelJS dari rilis CBT yang dipakai.
+   Panduan file dan struktur instalasi ada di infinityfree/README.md di repo.
+3. Instal aplikasi di rute /cbt-php/. Pertahankan aturan akses Apache
+   untuk settings.php, folder media, dan folder vendor.
+4. Atur origin di settings.php ke https://cbt.domainkamu.id tanpa slash
+   di akhir, dan base ke /cbt-php. Gunakan hostname yang benar-benar dipilih.
+5. Uji portal dari PC lewat http://127.0.0.1/cbt-php/portal.php. Jika login
+   perlu diuji sebelum domain aktif, gunakan origin lokal yang sesuai saat
+   pengujian, lalu kembalikan ke hostname HTTPS untuk publikasi.
+
+4. ONLINE-KAN LEWAT CLOUDFLARE TUNNEL
+
+1. Tambahkan domain sendiri ke Cloudflare dan ikuti petunjuk nameserver.
+2. Buka Networking > Tunnels di dashboard Cloudflare, lalu buat tunnel
+   bernama, misalnya cbt-60-sekolah.
+3. Pilih Linux dan jalankan perintah instalasi cloudflared dari dashboard
+   di PC server. Pasang sebagai service agar menyala lagi setelah reboot.
+   Cek status di Linux dengan perintah systemctl is-active cloudflared.
+4. Di tunnel tersebut pilih Routes > Add route > Published application.
+   Isi hostname cbt.domainkamu.id dan Service URL http://127.0.0.1:80.
+   Jika port Apache berbeda, sesuaikan port di Service URL.
+5. Coba buka dari HP memakai data seluler. Cloudflare Tunnel memakai
+   koneksi keluar dari PC, jadi bisa dipakai saat ISP menggunakan CGNAT.
+   Biarkan port masuk di router tertutup.
+
+Contoh URL siswa
+https://cbt.domainkamu.id/cbt-php/portal.php?s=sdn-kemayoran-01
+
+Contoh URL admin sekolah
+https://cbt.domainkamu.id/cbt-php/portal.php?s=sdn-kemayoran-01&admin=1
+
+Contoh URL Super Admin
+https://cbt.domainkamu.id/cbt-php/portal.php?page=admin
+
+5. SEBELUM BAGIKAN TAUTAN 60 SEKOLAH
+
+- Buka URL siswa, admin sekolah, dan Super Admin dari jaringan luar.
+- Pastikan akses langsung ke settings.php dan file media ditolak oleh Apache.
+- Uji login, gambar soal, autosave, dan submit dengan data uji.
+- Simulasikan sampai 5.000 siswa dengan pola login dan submit serentak.
+  Pantau respons lambat, error, pemakaian CPU/MySQL, dan upload internet.
+- Uji pemulihan backup MySQL dan folder media di mesin terpisah.
+- Perbarui tautan 60 sekolah di spreadsheet setelah pengecekan lulus.
+
+REFERENSI
+
+Spesifikasi AMD Ryzen 9 7900
+https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-9-7900.html
+
+Panduan resmi Cloudflare Tunnel
+https://developers.cloudflare.com/tunnel/get-started/
+
+Panduan memilih UPS
+https://www.se.com/us/en/work/products/tools/ups-selector/

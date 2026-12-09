@@ -37,6 +37,9 @@ function executeAdminAction(password, actionName, args) {
     case 'updateSiswa':
       result = updateSiswa_(args.nisn, args.data);
       break;
+    case 'resetStudentPassword':
+      result = resetStudentPassword_(args.nisn);
+      break;
     case 'deleteSiswa':
       result = deleteSiswa_(args.nisn);
       break;
@@ -129,6 +132,9 @@ function executeAdminAction(password, actionName, args) {
       break;
     case 'setSchoolAdminPassword':
       result = setSchoolAdminPassword_(password, args.newPassword);
+      break;
+    case 'resetSchoolAdminPassword':
+      result = resetSchoolAdminPassword_(password);
       break;
     case 'uploadLogoApp':
       result = uploadLogoApp_(args);
@@ -255,6 +261,29 @@ function updateSiswa_(nisnLama, s) {
     }
   }
   return { success: false, message: 'Siswa tidak ditemukan' };
+}
+
+function resetStudentPassword_(nisn) {
+  const id = normalizeStudentId_(nisn);
+  if (!id) return {success: false, message: 'NISN tidak valid.'};
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const sheet = getOrCreateSpreadsheet_().getSheetByName('Data_Siswa');
+    const rows = sheet.getDataRange().getValues();
+    const index = rows.findIndex((row, i) => i > 0 && String(row[0]) === id);
+    if (index < 0) return {success: false, message: 'Siswa tidak ditemukan.'};
+    const password = defaultAccountPassword_(rows[index][1]);
+    if (!password || password.length > 256) return {success: false, message: 'Nama siswa tidak bisa dipakai untuk password awal.'};
+    sheet.getRange(index + 1, 4).setNumberFormat('@').setValue(password);
+    SpreadsheetApp.flush();
+    const cache = CacheService.getScriptCache();
+    cache.remove('DATA_SISWA');
+    cache.remove('STUDENT_LOGIN_FAIL_' + credentialHash_(id));
+    return {success: true};
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function deleteSiswa_(nisn) {
@@ -415,6 +444,7 @@ function importSiswa_(dataArray) {
 
     CacheService.getScriptCache().remove('DATA_SISWA');
     CacheService.getScriptCache().remove('GLOBAL_CONFIG_CACHE');
+    CacheService.getScriptCache().remove('ACTIVE_EXAM_CONFIGURATION');
 
     return {
       success: true,
@@ -710,6 +740,7 @@ function setUjianConfig_(c) {
   }
 
   CacheService.getScriptCache().remove('GLOBAL_CONFIG_CACHE');
+  CacheService.getScriptCache().remove('ACTIVE_EXAM_CONFIGURATION');
 
   return { success: true, config: getUjianConfig_() };
 }

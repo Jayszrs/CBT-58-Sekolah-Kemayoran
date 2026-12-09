@@ -1,8 +1,26 @@
 /** Super admin: all credentials stay on the Apps Script server. */
-function doGet() {
+function doGet(event) {
+  if (event && event.parameter && event.parameter.page === 'siswa') {
+    var portal = HtmlService.createTemplateFromFile('StudentPortal');
+    portal.schools = getStudentPortalLinks_();
+    return portal.evaluate()
+      .setTitle('Portal Ujian Siswa CBT')
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  }
   return HtmlService.createHtmlOutputFromFile('CentralPage')
     .setTitle('CBT 58 Sekolah | Super Admin')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function getStudentPortalLinks_() {
+  return getCentralSeed_().reduce(function(links, row) {
+    var url = String(row[7] || '');
+    if (/^SCH-\d{3,}$/.test(row[0]) && row[1] &&
+        /^https:\/\/script\.google\.com\/(?:a\/~\/)?macros\/s\/[\w-]+\/exec$/.test(url)) {
+      links.push({code: row[0], name: row[1], url: url});
+    }
+    return links;
+  }, []);
 }
 
 function centralHash_(value) {
@@ -81,7 +99,7 @@ function centralSchools(token) {
   var config = centralConfig_();
   return {success: true, ownerEmail: config.ownerEmail, schools: getCentralSeed_().map(function(row) {
     return {code: row[0], name: row[1], account: row[2], owner: row[3], group: row[4], color: row[5],
-      spreadsheet: row[6], webapp: row[7], drive: row[8], status: row[9],
+      spreadsheet: row[6], webapp: row[7].replace(/^https:\/\/script\.google\.com\/macros\/s\//, 'https://script.google.com/a/~/macros/s/'), drive: row[8], status: row[9],
       centralAccess: !!config.schoolKeys[row[0].replace('-', '')]};
   })};
 }

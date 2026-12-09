@@ -13,13 +13,31 @@ function newOpaqueCredential_() {
   return Utilities.getUuid() + Utilities.getUuid();
 }
 
-function verifyStudentCredential_(nisn, token) {
+function getStudentSession_(nisn, token, firebase, includeCompleted = false) {
   const id = normalizeStudentId_(nisn);
-  if (!id || typeof token !== 'string' || !/^[0-9a-f-]{72}$/i.test(token)) return false;
-  const response = new FirebaseDatabaseService().readData('sesi_siswa/' + id);
-  const session = response.success && response.data;
-  return !!session && session.status === 'Aktif' && Number(session.auth_expiry) > Date.now() &&
+  if (!id || typeof token !== 'string' || !/^[0-9a-f-]{72}$/i.test(token)) return {error: invalidStudentSession_()};
+  const response = (firebase || new FirebaseDatabaseService()).readData('sesi_siswa/' + id, includeCompleted);
+  if (!response.success || (includeCompleted && !response.etag)) return {error: studentServiceUnavailable_(response)};
+  const session = response.data;
+  const valid = session && (session.status === 'Aktif' || (includeCompleted && session.status === 'Selesai')) &&
+    Number(session.auth_expiry) > Date.now() &&
     session.school_id === getSchoolMetadata_().schoolId && session.credential_hash === credentialHash_(token);
+  return valid ? {id, session, etag: response.etag} : {error: invalidStudentSession_()};
+}
+
+function checkStudentCredential_(nisn, token) {
+  return getStudentSession_(nisn, token).error || null;
+}
+
+function verifyStudentCredential_(nisn, token) {
+  return !checkStudentCredential_(nisn, token);
+}
+
+function studentServiceUnavailable_(response) {
+  if (response?.quotaExceeded) {
+    return {success: false, retryable: true, quotaExceeded: true, message: 'Batas koneksi harian server ujian tercapai. Silakan coba lagi setelah layanan pulih.'};
+  }
+  return { success: false, retryable: true, message: 'Server ujian sedang sibuk. Silakan coba lagi sebentar.' };
 }
 
 function invalidStudentSession_() {
@@ -28,7 +46,8 @@ function invalidStudentSession_() {
 
 function issueAdminSession_(passwordHash) {
   const token = 'ADMIN:' + newOpaqueCredential_();
-  const data = {school_id:getSchoolMetadata_().schoolId,password_hash:passwordHash,expires_at:Date.now()+1800000};
+  const generation = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD_GENERATION') || '';
+  const data = {school_id:getSchoolMetadata_().schoolId,password_hash:passwordHash,generation,expires_at:Date.now()+1800000};
   CacheService.getScriptCache().put('ADMIN_TOKEN_' + credentialHash_(token), JSON.stringify(data), 1800);
   return token;
 }
@@ -40,8 +59,10 @@ function verifyAdminCredential_(token) {
   if (!/^ADMIN:[0-9a-f-]{72}$/i.test(token)) return false;
   try {
     const data = JSON.parse(CacheService.getScriptCache().get('ADMIN_TOKEN_' + credentialHash_(token)) || 'null');
+    const props = PropertiesService.getScriptProperties();
     return !!data && data.school_id === getSchoolMetadata_().schoolId && data.expires_at > Date.now() &&
-      data.password_hash === PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD');
+      data.password_hash === props.getProperty('ADMIN_PASSWORD') &&
+      (data.generation || '') === (props.getProperty('ADMIN_PASSWORD_GENERATION') || '');
   } catch (error) { return false; }
 }
 

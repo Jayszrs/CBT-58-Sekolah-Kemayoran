@@ -1,0 +1,96 @@
+<script>
+let cbtExcelLibrary;
+
+function loadCbtExcel() {
+  if (globalThis.ExcelJS) return Promise.resolve(globalThis.ExcelJS);
+  if (cbtExcelLibrary) return cbtExcelLibrary;
+  const cdn = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+  const local = typeof CBT_EXCEL_ASSET === 'string' ? CBT_EXCEL_ASSET : '';
+  const load = src => new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.integrity = 'sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz';
+    script.crossOrigin = 'anonymous';
+    script.onload = () => globalThis.ExcelJS ? resolve(globalThis.ExcelJS) : reject(Error('Pembuat Excel belum tersedia.'));
+    script.onerror = () => { script.remove(); reject(Error('Gagal memuat pembuat Excel.')); };
+    document.head.append(script);
+  });
+  cbtExcelLibrary = (local ? load(local).catch(() => load(cdn)) : load(cdn)).catch(error => {
+    cbtExcelLibrary = null;
+    throw error;
+  });
+  return cbtExcelLibrary;
+}
+
+function cbtExcelText(value) {
+  const source = String(value ?? '');
+  if (!/[<&]/.test(source)) return source;
+  const template = document.createElement('template');
+  template.innerHTML = source.replace(/<br\s*\/?\s*>|<\/(?:p|div|li|tr|h[1-6])>/gi, '$&\n');
+  template.content.querySelectorAll('script, style').forEach(element => element.remove());
+  return template.content.textContent.replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function cbtExcelLink(value, label) {
+  try {
+    const url = new URL(value, location.href);
+    return value && url.protocol === 'https:' ? {text:label, hyperlink:url.href} : '';
+  } catch { return ''; }
+}
+
+function cbtExcelFilename(label) {
+  const name = typeof APP_GLOBAL_CONFIG === 'object' ? APP_GLOBAL_CONFIG.schoolName : '';
+  const school = String(name || '').trim().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '');
+  return [label, school, new Date().toISOString().slice(0, 10)].filter(Boolean).join('_') + '.xlsx';
+}
+
+async function writeCbtWorkbook(specs, filename) {
+  const Excel = await loadCbtExcel();
+  const workbook = new Excel.Workbook();
+  workbook.creator = 'CBT';
+  const imageIds = new Map();
+  for (const spec of specs) {
+    const widths = spec.widths;
+    const sheet = workbook.addWorksheet(spec.name, {
+      views:[{state:'frozen', ySplit:1, showGridLines:false}],
+      pageSetup:{orientation:widths.length>5?'landscape':'portrait', fitToPage:true, fitToWidth:1, fitToHeight:0, printTitlesRow:'1:1'}
+    });
+    sheet.columns = widths.map(width => ({width}));
+    spec.rows.forEach((values, rowIndex) => {
+      const row = sheet.addRow(values);
+      let lines = 1;
+      values.forEach((value, colIndex) => {
+        const cell = row.getCell(colIndex+1);
+        const link = value && typeof value === 'object' && value.hyperlink;
+        const text = String(link ? value.text : (value ?? ''));
+        lines = Math.max(lines, text.split('\n').reduce((total, line) => total + Math.max(1,Math.ceil(line.length / Math.max(10, widths[colIndex]-3))),0));
+        cell.alignment = {vertical:'middle', wrapText:true, horizontal:typeof value==='number'?'center':'left'};
+        cell.font = rowIndex===0 ? {name:'Calibri', size:11, bold:true, color:{argb:'FFFFFFFF'}} : {
+          name:'Calibri', size:11, color:{argb:link?'FF1D4ED8':'FF172B45'}, underline:link?true:undefined
+        };
+        cell.fill = {type:'pattern', pattern:'solid', fgColor:{argb:rowIndex===0?'FF173A69':rowIndex%2?'FFF0F5FB':'FFFFFFFF'}};
+        if (rowIndex>0) cell.border = {bottom:{style:'hair', color:{argb:'FFD6E1EF'}}};
+      });
+      row.height = rowIndex===0 ? 27 : Math.min(180, Math.max(24, lines*15+8));
+    });
+    for (const column of spec.textColumns ?? []) sheet.getColumn(column).numFmt = '@';
+    if (spec.filter!==false && spec.rows.length>1) {
+      sheet.autoFilter = {from:{row:1,column:1},to:{row:spec.rows.length,column:widths.length}};
+    }
+    for (const {row, column, image} of spec.images ?? []) {
+      if (!imageIds.has(image.uri)) imageIds.set(image.uri, workbook.addImage({base64:image.uri, extension:'png'}));
+      sheet.getRow(row).height = Math.max(sheet.getRow(row).height, Math.ceil(image.height*.75)+8);
+      sheet.addImage(imageIds.get(image.uri), {tl:{col:column-1+.025,row:row-1+.03},ext:{width:image.width,height:image.height}});
+    }
+  }
+  const bytes = await workbook.xlsx.writeBuffer();
+  const url = URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  const download = document.createElement('a');
+  download.href = url;
+  download.download = filename;
+  document.body.append(download);
+  download.click();
+  download.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+</script>

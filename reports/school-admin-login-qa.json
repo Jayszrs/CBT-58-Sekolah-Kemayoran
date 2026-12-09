@@ -695,7 +695,37 @@
       "checked_at": "2026-11-23T14:28:38.262Z",
       "already_matched": true,
       "passed": true
+    },
+    {
+      "school": "SCH-059",
+      "username": "admin",
+      "installed": true,
+      "login": true,
+      "admin_action": true,
+      "wrong_password_rejected": true,
+      "ordinary_admin_cannot_reset": true,
+      "browser_login": true,
+      "stats_loaded": true,
+      "logout": true,
+      "checked_at": "2026-12-06T14:40:49.752Z",
+      "already_matched": true,
+      "passed": true
+    },
+    {
+      "school": "SCH-060",
+      "username": "admin",
+      "installed": true,
+      "login": true,
+      "admin_action": true,
+      "wrong_password_rejected": true,
+      "ordinary_admin_cannot_reset": true,
+      "browser_login": true,
+      "stats_loaded": true,
+      "logout": true,
+      "checked_at": "2026-12-06T14:40:48.486Z",
+      "already_matched": true,
+      "passed": true
     }
   ],
-  "checked_at": "2026-11-23T14:33:27.883Z"
+  "checked_at": "2026-12-06T14:40:49.825Z"
 }

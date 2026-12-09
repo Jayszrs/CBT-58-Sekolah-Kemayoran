@@ -61,7 +61,7 @@ async function getPublicSchoolConfig(url, school, upstreamFetch, cache) {
 async function renderSchool(request,url,school,upstreamFetch,cache){
   if(request.method==='HEAD')return pageResponse(null);
   if(!school.enabled)return pageResponse('<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>'+escapeHtml(school.name)+'</title><main style="font:16px system-ui;max-width:620px;margin:10vh auto;padding:24px"><h1>'+escapeHtml(school.name)+'</h1><p>Aplikasi sekolah ini menunggu aktivasi oleh pemiliknya. Hubungi admin pusat untuk melanjutkan.</p><a href="'+escapeHtml(panelOrigin(url))+'">Buka Panel Super Admin</a></main></html>');
-  const params={};for(const key of ['admin','page','central_ticket'])if(url.searchParams.has(key))params[key]=url.searchParams.get(key);
+  const params={};for(const key of ['admin','page','central_ticket','reset_admin'])if(url.searchParams.has(key))params[key]=url.searchParams.get(key);
   let config;
   let centralLogin = null;
   if (Object.keys(params).length === 0) {

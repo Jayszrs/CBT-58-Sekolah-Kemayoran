@@ -1,3 +1,9 @@
+<style>
+  .dashboard-stat { width: 100%; padding: 1.5rem; text-align: left; cursor: pointer; font: inherit; }
+  .dashboard-stat:hover, .dashboard-stat:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .dashboard-stat-label { display: block; color: #4B5563; font-size: .875rem; text-transform: uppercase; }
+  .dashboard-stat-value { display: block; color: #111827; font-size: 2rem; font-weight: 700; margin-top: .5rem; }
+</style>
 <div class="dashboard-layout">
   
   <div class="sidebar-container-slot"></div>
@@ -15,51 +21,51 @@
     
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
       
-      <div class="glass-panel" style="padding: 1.5rem; border-left: 4px solid var(--primary);">
-        <h4 style="color: #6B7280; font-size: 0.875rem; text-transform: uppercase;">Total Siswa</h4>
-        <div style="font-size: 2rem; font-weight: 700; color: #111827; margin-top: 0.5rem;" id="stat-siswa">-</div>
-      </div>
+      <button type="button" class="glass-panel dashboard-stat" style="border-left: 4px solid var(--primary);" onclick="navigateTo('admin-siswa')">
+        <span class="dashboard-stat-label">Total Siswa</span>
+        <span class="dashboard-stat-value" id="stat-siswa">-</span>
+      </button>
       
-      <div class="glass-panel" style="padding: 1.5rem; border-left: 4px solid var(--success);">
-        <h4 style="color: #6B7280; font-size: 0.875rem; text-transform: uppercase;">Soal Tersedia</h4>
-        <div style="font-size: 2rem; font-weight: 700; color: #111827; margin-top: 0.5rem;" id="stat-soal">-</div>
-      </div>
+      <button type="button" class="glass-panel dashboard-stat" style="border-left: 4px solid var(--success);" onclick="navigateTo('admin-soal')">
+        <span class="dashboard-stat-label">Soal Tersedia</span>
+        <span class="dashboard-stat-value" id="stat-soal">-</span>
+      </button>
       
-      <div class="glass-panel" style="padding: 1.5rem; border-left: 4px solid var(--warning);">
-        <h4 style="color: #6B7280; font-size: 0.875rem; text-transform: uppercase;">Sudah Ujian</h4>
-        <div style="font-size: 2rem; font-weight: 700; color: #111827; margin-top: 0.5rem;" id="stat-ujian">-</div>
-      </div>
+      <button type="button" class="glass-panel dashboard-stat" style="border-left: 4px solid var(--warning);" onclick="navigateTo('admin-nilai')">
+        <span class="dashboard-stat-label">Sudah Ujian</span>
+        <span class="dashboard-stat-value" id="stat-ujian">-</span>
+      </button>
       
-      <div class="glass-panel" style="padding: 1.5rem; border-left: 4px solid var(--danger);">
-        <h4 style="color: #6B7280; font-size: 0.875rem; text-transform: uppercase;">Belum Dikoreksi</h4>
-        <div style="font-size: 2rem; font-weight: 700; color: #111827; margin-top: 0.5rem;" id="stat-koreksi">-</div>
-      </div>
+      <button type="button" class="glass-panel dashboard-stat" style="border-left: 4px solid var(--danger);" onclick="navigateTo('admin-nilai', {status: 'Belum Dikoreksi'})">
+        <span class="dashboard-stat-label">Belum Dikoreksi</span>
+        <span class="dashboard-stat-value" id="stat-koreksi">-</span>
+      </button>
     </div>
     
     
     <h3 style="margin-bottom: 1rem; font-size: 1.25rem;">Aksi Cepat</h3>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
-      <a role="button" tabindex="0" class="quick-action-card" onclick="navigateTo('admin-soal')">
+      <button type="button" class="quick-action-card" style="text-align:left; font:inherit;" onclick="navigateTo('admin-soal'); openSoalModal()">
         <div class="qa-icon"><i class="fas fa-plus"></i></div>
         <div>
           <h4 style="margin: 0; color: #111827; font-size: 1rem;">Buat Soal Ujian</h4>
           <span style="font-size: 0.85rem; color: #6B7280;">Tambah soal ke bank soal</span>
         </div>
-      </a>
-      <a role="button" tabindex="0" class="quick-action-card" onclick="navigateTo('admin-ujian')">
+      </button>
+      <button type="button" class="quick-action-card" style="text-align:left; font:inherit;" onclick="navigateTo('admin-ujian')">
         <div class="qa-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);"><i class="fas fa-sliders-h"></i></div>
         <div>
           <h4 style="margin: 0; color: #111827; font-size: 1rem;">Seting & Buka Ujian</h4>
           <span style="font-size: 0.85rem; color: #6B7280;">Mengatur ketersediaan Ujian</span>
         </div>
-      </a>
-      <a role="button" tabindex="0" class="quick-action-card" onclick="navigateTo('admin-nilai')">
+      </button>
+      <button type="button" class="quick-action-card" style="text-align:left; font:inherit;" onclick="navigateTo('admin-nilai')">
         <div class="qa-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);"><i class="fas fa-file-contract"></i></div>
         <div>
           <h4 style="margin: 0; color: #111827; font-size: 1rem;">Lihat Hasil Ujian</h4>
           <span style="font-size: 0.85rem; color: #6B7280;">Beri nilai / ekspor jawaban</span>
         </div>
-      </a>
+      </button>
     </div>
     
   </div>

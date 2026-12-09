@@ -59,6 +59,24 @@ test('Kelola returns a named public school URL instead of a Google page',async()
  const wire=await r.json();assert.equal(new URL(wire.result.url).pathname,'/sekolah/'+school.slug);assert.equal(new URL(wire.result.url).searchParams.get('central_ticket'),'test-ticket');
 });
 
+test('Kelola reaches both added schools and forwards the reset screen securely',async()=>{
+ assert.ok(records.every(school=>school.enabled));
+ for(const school of records.slice(-2)){
+  const ticket='test-ticket-'+school.id;
+  const r=await handleRequest(new Request('https://panel.test/api/central',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method:'centralOpenSchool',args:['session',school.code]})}),{
+   upstreamFetch:async()=>Response.json({ok:true,result:{success:true,url:school.backend+'?admin=1&central_ticket='+ticket}})
+  });
+  const wire=await r.json();assert.equal(wire.ok,true);
+  const url=new URL(wire.result.url);url.searchParams.set('reset_admin','1');
+  const page=await handleRequest(new Request(url),{upstreamFetch:async(endpoint,options)=>{
+   assert.equal(endpoint,school.backend);
+   assert.equal(JSON.parse(options.body).args[0].central_ticket,ticket);
+   return Response.json({ok:true,result:{config:{schoolName:school.name,schoolId:school.id},centralLogin:{role:'admin',data:{token:'CENTRAL:fixture'}}}});
+  }});
+  const html=await page.text();assert.equal(page.status,200);assert.match(html,/"reset_admin":"1"/);assert.ok(!html.includes(ticket));
+ }
+});
+
 test('the reusable example Excel workbook downloads as an attachment',async()=>{
  const r=await handleRequest(new Request('https://panel.test/contoh-soal/kelas-6-semua-mapel.xlsx'));
  assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/spreadsheetml/);assert.match(r.headers.get('content-disposition'),/attachment/);

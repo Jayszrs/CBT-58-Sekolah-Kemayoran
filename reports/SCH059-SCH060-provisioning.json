@@ -1,0 +1,43 @@
+{
+  "checked_at": "2026-12-06T14:16:59.545Z",
+  "firebase_project": "cbt-grup-12",
+  "central_deployment_version": 10,
+  "central_api_health": true,
+  "results": [
+    {
+      "school": "SCH-059",
+      "deployed_version": 1,
+      "source_verified": true,
+      "firebase_cli_write_read": true,
+      "firebase_public_read_denied": true,
+      "spreadsheet_public_editor": true,
+      "folder_public_editor": true,
+      "application_runtime": "APP_RENDERED",
+      "central_handoff_verified": true,
+      "school_admin_login_verified": true,
+      "sample_questions": 20,
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbx-OUJ7IHyfAuJE3KCLseC-4opyW_N-c7Wvi4-q1aNlwOT_4smQgZj0LzzuSKKc6yNW8g/exec",
+      "regular_chrome_verified": true,
+      "cross_school_admin_token_rejected": true
+    },
+    {
+      "school": "SCH-060",
+      "deployed_version": 1,
+      "source_verified": true,
+      "firebase_cli_write_read": true,
+      "firebase_public_read_denied": true,
+      "spreadsheet_public_editor": true,
+      "folder_public_editor": true,
+      "application_runtime": "APP_RENDERED",
+      "central_handoff_verified": true,
+      "school_admin_login_verified": true,
+      "sample_questions": 20,
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbxB5JWe--nWIPfhV-k3Xs1kcgq7-rWFa78_dl5DnNnYInwxvmXVh84RYsx6Y9qW3v-C_g/exec",
+      "regular_chrome_verified": true,
+      "cross_school_admin_token_rejected": true
+    }
+  ],
+  "browser_checked_at": "2026-12-06T14:29:30.213Z",
+  "drive_checked_at": "2026-12-06T14:34:17.473Z",
+  "isolation_checked_at": "2026-12-06T14:43:37.415Z"
+}

@@ -165,22 +165,17 @@ function deleteThisKelas(idKelas) {
   );
 }
 function writeKelasExcel(rows, filename) {
-  if(!ensureXlsxLibrary()) return;
-  const book=XLSX.utils.book_new();
-  const sheet=XLSX.utils.aoa_to_sheet(rows);
-  sheet['!cols']=[{wch:24},{wch:36}];
-  XLSX.utils.book_append_sheet(book,sheet,'Data_Kelas');
-  XLSX.writeFile(book,filename);
+  return writeCbtWorkbook([{name:'Data_Kelas',rows,widths:[24,42],textColumns:[1]}],filename);
 }
 
 function downloadKelasTemplate() {
-  writeKelasExcel([['ID KELAS','NAMA KELAS']],'Template_Kelas_CBT.xlsx');
+  writeKelasExcel([['ID KELAS','NAMA KELAS']],'Template_Kelas_CBT.xlsx').catch(error=>showToast(error.message,'error'));
 }
 
 function exportKelasExcel() {
   api.call('executeAdminAction',AppStore.user.data.token,'getKelas',{}).then(rows=>{
     if(!Array.isArray(rows))throw Error(rows?.message||'Gagal memuat kelas.');
-    writeKelasExcel([['ID KELAS','NAMA KELAS'],...rows.map(r=>[r.id,r.nama])],'Data_Kelas_CBT.xlsx');
+    return writeKelasExcel([['ID KELAS','NAMA KELAS'],...rows.map(r=>[String(r.id),cbtExcelText(r.nama)])],cbtExcelFilename('Data_Kelas_CBT'));
   }).catch(error=>showToast(error.message,'error'));
 }
 

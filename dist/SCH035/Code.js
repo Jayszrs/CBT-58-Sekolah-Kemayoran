@@ -160,6 +160,7 @@ function getAppConfig_() {
   config.schoolId = school.schoolId;
   config.schoolName = school.schoolName;
   config.centralAdminUrl = school.centralAdminUrl || '';
+  config.centralRecoveryUrl = (school.centralApiUrl || '').replace(/^https:\/\/script\.google\.com\/macros\/s\//, 'https://script.google.com/a/~/macros/s/');
   config.schoolTheme = { primary: school.themePrimary, hover: school.themeHover, accent: school.themeAccent, background: school.themeBackground, onPrimary: school.themeOnPrimary };
   config.ownerGoogleLoginAvailable = isGoogleSchoolOwner_();
   return config;

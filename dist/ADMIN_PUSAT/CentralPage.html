@@ -4,7 +4,7 @@
 :root{font:16px system-ui,sans-serif;color:#18283d;background:#f2f5f9}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}a{color:#174bbb}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e8aa27;outline-offset:3px}.hidden{display:none!important}.shell{max-width:1420px;margin:auto;padding:32px}header{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:28px}h1{font-size:2rem;letter-spacing:-.04em;margin:0 0 8px}p{color:#52637a;margin:0;line-height:1.6}.tag{font-size:.875rem;font-weight:700;letter-spacing:.08em;color:#2454ad;margin-bottom:12px}.button{display:inline-block;border:1px solid #cad5e5;background:white;border-radius:8px;padding:10px 14px;text-decoration:none;color:#183e83;font-weight:600}.primary{background:#214ea5;color:white;border-color:#214ea5}.actions{display:flex;gap:10px;flex-wrap:wrap}.login{max-width:440px;margin:10vh auto;background:white;padding:32px;border:1px solid #dce3ed;border-radius:16px}label{display:block;margin:20px 0 7px;font-weight:600}input,select{padding:12px;border:1px solid #becbdb;border-radius:8px;background:white;min-width:0}input{width:100%}.login button{margin-top:20px;width:100%}.toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:26px 0 18px}.toolbar input{max-width:470px}.count{margin-left:auto;font-weight:600}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.stat{padding:22px;background:white;border:1px solid #dce3ed;border-radius:12px}.stat strong{font-size:2rem;display:block;margin-top:5px}.table-wrap{overflow:auto;border:1px solid #dce3ed;border-radius:12px;background:white}table{border-collapse:collapse;width:100%;text-align:left}th{background:#e8eef7;font-size:.875rem;color:#43566d;padding:14px 18px;white-space:nowrap}td{padding:18px;border-top:1px solid #e4eaf2;vertical-align:middle}td small{display:block;color:#65738a;margin-top:5px}.school{min-width:275px;font-weight:650}.school:before{content:'';display:inline-block;width:8px;height:28px;border-radius:4px;background:var(--school-color,#214ea5);margin-right:12px;vertical-align:middle}.links{display:flex;flex-wrap:wrap;gap:10px;min-width:365px}.links a{font-size:.875rem}.notice{min-height:28px;margin:12px 0;color:#9b2431;font-weight:500}dialog{max-width:440px;width:calc(100% - 32px);border:1px solid #cad5e5;border-radius:14px;padding:26px}dialog::backdrop{background:#15243b88}dialog .actions{margin-top:24px}footer{font-size:.875rem;color:#65738a;margin:20px 0}@media(max-width:700px){.shell{padding:20px}header{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr}.stat{display:flex;justify-content:space-between;align-items:center;padding:14px 18px}.stat strong{font-size:1.5rem;margin:0}.login{margin:5vh 16px;padding:24px}.count{margin-left:0}.toolbar>*{width:100%;max-width:none!important}h1{font-size:1.7rem}}
 @media(max-width:700px){.table-wrap{overflow:visible}table,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:10px 18px}.school{min-width:0;padding-top:18px}.links{min-width:0;display:grid;grid-template-columns:1fr 1fr}.links>*{text-align:center}.table-wrap tr+tr{border-top:1px solid #dce3ed}.table-wrap td:last-child{padding-bottom:18px}}
 </style></head><body>
-<section id="login" class="login"><div class="tag">CBT • ADMIN PUSAT</div><h1>Masuk super admin</h1><p>Kelola akses CBT untuk 58 sekolah dari satu tempat.</p>
+<section id="login" class="login"><div class="tag">CBT • ADMIN PUSAT</div><h1>Masuk super admin</h1><p>Kelola akses CBT semua sekolah dari satu tempat.</p>
 <form id="login-form"><label for="username">Username</label><input id="username" autocomplete="username" value="superadmin" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required minlength="14" maxlength="256"><button class="button primary" id="login-submit">Masuk</button></form>
 <button type="button" class="button" id="owner-login">Masuk sebagai pemilik Google</button><p id="login-message" class="notice" role="alert"></p></section>
 <main id="dashboard" class="shell hidden"><header><div><div class="tag">CBT • ADMIN PUSAT</div><h1>Semua sekolah, satu akses.</h1><p id="owner"></p></div><div class="actions"><button class="button" id="change-password">Ganti password</button><button class="button" id="export">Unduh daftar link</button><button class="button" id="logout">Keluar</button></div></header>
@@ -37,16 +37,67 @@ function render() {
     name.className='school';if(/^#[\da-f]{6}$/i.test(s.color))name.style.setProperty('--school-color',s.color);name.append(document.createTextNode(s.name));const code=document.createElement('small');code.textContent=s.code;name.append(code);
     owner.textContent=s.account;const email=document.createElement('small');email.textContent=s.owner;owner.append(email);
     const links=document.createElement('div');links.className='links';const manage=document.createElement('button');manage.className='button primary';manage.textContent='Kelola';manage.disabled=!s.centralAccess;manage.title=s.centralAccess?'Buka admin sekolah':'Menunggu pemasangan akses super admin';
-    manage.onclick=async()=>{const tab=window.open('about:blank','_blank');if(!tab){$('message').textContent='Izinkan tab baru untuk membuka admin sekolah.';return;}tab.opener=null;manage.disabled=true;$('message').textContent='';try{const result=await call('centralOpenSchool',session,s.code);tab.location.href=result.url;}catch(e){tab.close();$('message').textContent=errorText(e);}finally{manage.disabled=false;}};
-    links.append(manage,link('Web app',s.webapp),link('Spreadsheet',s.spreadsheet),link('Drive',s.drive));access.append(links);tr.append(name,owner,access);$('schools').append(tr);
+    manage.onclick=()=>openSchool(s,manage);
+    links.append(manage,link('Web app',s.webapp),link('Spreadsheet',s.spreadsheet),link('Drive',s.drive));
+    if(s.canResetAdmin){
+      const reset=document.createElement('button');reset.type='button';reset.className='button';reset.textContent='Reset Admin';
+      reset.onclick=async()=>{
+        if(!confirm('Buat kode reset untuk admin '+s.name+'?'))return;
+        reset.disabled=true;$('message').textContent='';
+        try{
+          const result=await call('centralResetSchoolAdmin',session,s.code);
+          if(!result.success)throw Error(result.message);
+          prompt('Bagikan secara privat. Kode berlaku 20 menit dan hanya bisa dipakai sekali.\nPassword sementara: '+result.temporaryPassword+'\nKode reset:',result.code);
+        }catch(e){$('message').textContent=errorText(e);}finally{reset.disabled=false;}
+      };
+      links.append(reset);
+    } else if(s.centralAccess){
+      const reset=document.createElement('button');reset.type='button';reset.className='button';reset.textContent='Reset password admin';reset.disabled=!s.centralAccess;
+      reset.onclick=()=>openSchool(s,reset,true);
+      links.append(reset);
+    }
+    access.append(links);tr.append(name,owner,access);$('schools').append(tr);
   }
   if(!shown.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent='Sekolah tidak ditemukan. Ubah pencarian atau filter akun.';tr.append(td);$('schools').append(tr);}
+}
+async function openSchool(school,button,reset=false) {
+  const tab=window.open('about:blank','_blank');
+  if(!tab){$('message').textContent='Izinkan tab baru untuk membuka admin sekolah.';return;}
+  tab.opener=null;button.disabled=true;$('message').textContent='';
+  try {
+    const result=await call('centralOpenSchool',session,school.code);
+    const url=new URL(result.url);
+    if(url.origin==='https://script.google.com')url.pathname=url.pathname.replace(/^\/macros\/s\//,'/a/~/macros/s/');
+    if(reset)url.searchParams.set('reset_admin','1');
+    tab.location.href=url.href;
+  } catch(error) {
+    tab.close();$('message').textContent=errorText(error);
+  } finally {
+    button.disabled=false;
+  }
 }
 $('login-form').onsubmit=async e=>{e.preventDefault();$('login-submit').disabled=true;try{await enter(await call('centralLogin',$('username').value,$('password').value));}catch(e){showLogin(errorText(e));}finally{$('login-submit').disabled=false;}};
 $('owner-login').onclick=async()=>{$('owner-login').disabled=true;try{await enter(await call('centralOwnerLogin'));}catch(e){showLogin(errorText(e));}finally{$('owner-login').disabled=false;}};
 $('search').oninput=render;$('group').onchange=render;
 $('logout').onclick=()=>{const token=session;showLogin();call('centralLogout',token).catch(()=>{});};
-$('export').onclick=()=>{const safe=value=>'"'+String(value).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';const rows=[['Kode','Sekolah','Akun','Pemilik','Spreadsheet','Web app','Drive'],...schools.map(s=>[s.code,s.name,s.account,s.owner,s.spreadsheet,s.webapp,s.drive])];const blob=new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=link('Unduh',url);a.download='LINK-58-SEKOLAH.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('export').onclick=async()=>{
+  if(typeof writeCbtWorkbook==='function'){
+    $('export').disabled=true;$('message').textContent='';
+    try{
+      const rows=[['Kode','Nama Sekolah','Akun','Portal Siswa','Admin Sekolah','Spreadsheet','Drive'],...schools.map(s=>{
+        const admin=new URL(s.webapp,location.href);admin.searchParams.set('admin','1');
+        return [s.code,s.name,s.account,cbtExcelLink(s.webapp,'Buka siswa'),cbtExcelLink(admin.href,'Buka admin'),
+          cbtExcelLink(s.spreadsheet,'Buka spreadsheet'),cbtExcelLink(s.drive,'Buka Drive')];
+      })];
+      await writeCbtWorkbook([{name:'Daftar Sekolah',rows,widths:[16,46,16,22,22,23,21]}],cbtExcelFilename('Daftar_Tautan_Sekolah'));
+    }catch(error){$('message').textContent=errorText(error);}finally{$('export').disabled=false;}
+    return;
+  }
+  const safe=value=>'"'+String(value).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';
+  const rows=[['Kode','Sekolah','Akun','Pemilik','Spreadsheet','Web app','Drive'],...schools.map(s=>[s.code,s.name,s.account,s.owner,s.spreadsheet,s.webapp,s.drive])];
+  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=link('Unduh',url);a.download='LINK-58-SEKOLAH.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
 $('change-password').onclick=()=>{$('password-form').reset();$('password-message').textContent='';$('password-dialog').showModal();};$('cancel-password').onclick=()=>$('password-dialog').close();
 $('password-form').onsubmit=async e=>{e.preventDefault();$('save-password').disabled=true;try{const r=await call('centralChangePassword',session,$('old-password').value,$('new-password').value);if(!r.success)throw Error(r.message);session=r.token;sessionStorage.setItem('CBT_CENTRAL_SESSION',session);$('password-form').reset();$('password-dialog').close();$('message').textContent='Password berhasil diganti.';}catch(e){$('password-message').textContent=errorText(e);}finally{$('save-password').disabled=false;}};
 try { const saved=sessionStorage.getItem('CBT_CENTRAL_SESSION');if(saved)enter({success:true,token:saved}).catch(e=>showLogin(errorText(e))); }catch(e){showLogin();}

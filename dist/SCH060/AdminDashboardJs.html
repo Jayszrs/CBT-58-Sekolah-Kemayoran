@@ -1,0 +1,82 @@
+<script>
+function initAdminDashboard() {
+  if (!AppStore.user || AppStore.user.role !== 'admin') {
+    navigateTo('admin-login');
+    return;
+  }
+  
+  loadStatistik();
+  if (APP_GLOBAL_CONFIG.ownerGoogleLoginAvailable) checkOwnerFirebasePermission();
+  if (typeof INITIAL_URL_PARAMS !== 'undefined' && INITIAL_URL_PARAMS.reset_admin === '1' &&
+      AppStore.user.data.token.startsWith('CENTRAL:')) {
+    delete INITIAL_URL_PARAMS.reset_admin;
+    confirmSchoolAdminPasswordReset();
+  }
+}
+
+function confirmSchoolAdminPasswordReset() {
+  openConfirmModal(
+    'Reset password admin sekolah ini',
+    'Password admin akan kembali ke nama sekolah tanpa spasi dan tanda baca, dalam huruf kecil, diikuti 123.',
+    'Reset password',
+    async () => {
+      try {
+        const result = await api.call('executeAdminAction', AppStore.user.data.token, 'resetSchoolAdminPassword', {});
+        if (!result.success) throw Error(result.message);
+        showToast('Password admin sekolah sudah kembali ke password awal.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Reset password gagal.', 'error');
+      }
+    }
+  );
+}
+
+function checkOwnerFirebasePermission() {
+  api.call('getFirebaseAuthorizationStatus',{silent:true}).then(result=>{
+    if(!result.required || AppStore.activeComponent!=='admin-dashboard')return;
+    const banner=document.createElement('div');
+    banner.className='glass-panel';
+    banner.style.cssText='padding:16px;margin-bottom:16px;border:1px solid var(--primary)';
+    const message=document.createElement('p');
+    message.textContent='Izin koneksi ujian belum lengkap. Pemilik sekolah perlu mengizinkan Firebase agar siswa dapat login dan menyimpan jawaban.';
+    const link=document.createElement('a');
+    link.textContent='Lengkapi izin Google';link.className='btn btn-primary';
+    link.href=result.authorizationUrl;link.target='_blank';link.rel='noopener';
+    banner.append(message,link);
+    document.querySelector('.main-content .page-header')?.after(banner);
+  }).catch(error=>console.warn('Pemeriksaan izin belum tersedia:',error.message));
+}
+
+function loadStatistik() {
+  api.call('executeAdminAction', AppStore.user.data.token, 'getStatistik', {}).then(res => {
+    if (AppStore.activeComponent !== 'admin-dashboard') return;
+    document.getElementById('stat-siswa').innerText = res.totalSiswa || 0;
+    document.getElementById('stat-soal').innerText = res.totalSoal || 0;
+    document.getElementById('stat-ujian').innerText = res.sudahUjian || 0;
+    document.getElementById('stat-koreksi').innerText = res.belumKoreksi || 0;
+  }).catch(() => {
+    if (AppStore.activeComponent !== 'admin-dashboard') return;
+    showToast('Gagal memuat statistik. Sesi mungkin berakhir.', 'error');
+    navigateTo('admin-login');
+  });
+}
+
+function doAdminLogout() {
+  const token = AppStore.user?.data?.token;
+  if (token && APP_GLOBAL_CONFIG.serverAdminLogout) {
+    api.call('executeAdminAction', token, 'logoutAdmin', {}, {silent:true}).catch(() => {});
+  }
+  AppStore.user = null;
+  localStorage.removeItem('CBT_SESSION');
+  navigateTo('admin-login');
+}
+
+function confirmAdminLogout() {
+  openConfirmModal(
+    'Konfirmasi Logout',
+    'Apakah Anda yakin ingin keluar dari sesi admin?',
+    'Keluar',
+    doAdminLogout
+  );
+}
+</script>

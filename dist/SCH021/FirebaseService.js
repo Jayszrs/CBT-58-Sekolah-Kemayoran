@@ -135,6 +135,11 @@ function getFirebaseOAuthAccessToken_() {
 /**
  * FIREBASE DATABASE SERVICE
  */
+function isDailyUrlFetchQuota_(error) {
+  const message = String(error && error.message || '');
+  return /url\s*fetch/i.test(message) && /too many times for one day|daily quota|hari yang sama|kuota harian/i.test(message);
+}
+
 class FirebaseDatabaseService {
 
   constructor() {
@@ -161,9 +166,11 @@ class FirebaseDatabaseService {
   /**
    * Permintaan REST API Firebase.
    */
-  requestFirebase_(method, pathString, dataObject) {
-
+  requestFirebase_(method, pathString, dataObject, conditionalHeaders) {
+    const cache = CacheService.getScriptCache();
+    const backoffKey = 'FIREBASE_URLFETCH_DAILY_BACKOFF';
     try {
+      if (cache.get(backoffKey) === '1') return {success: false, quotaExceeded: true};
       const accessToken =
         getFirebaseOAuthAccessToken_();
 
@@ -186,6 +193,7 @@ class FirebaseDatabaseService {
         },
         muteHttpExceptions: true
       };
+      if (conditionalHeaders) Object.assign(requestOptions.headers, conditionalHeaders);
 
       if (method !== 'get') {
         requestOptions.contentType = 'application/json';
@@ -198,9 +206,9 @@ class FirebaseDatabaseService {
           response = UrlFetchApp.fetch(endpointUrl, requestOptions);
           if (method !== 'get' || ![429, 500, 502, 503, 504].includes(response.getResponseCode()) || attempt === 2) break;
         } catch (networkError) {
-          if (method !== 'get' || attempt === 2) throw networkError;
+          if (isDailyUrlFetchQuota_(networkError) || method !== 'get' || attempt === 2) throw networkError;
         }
-        Utilities.sleep(400 * (attempt + 1));
+        Utilities.sleep(400 * (attempt + 1) + Math.floor(Math.random() * 300));
       }
 
       const responseCode = response.getResponseCode();
@@ -212,15 +220,25 @@ class FirebaseDatabaseService {
         try {
           responseData = JSON.parse(responseText);
         } catch (parseError) {
+          if (method === 'get' && responseCode >= 200 && responseCode < 300) {
+            return {success: false, message: 'Respons Firebase tidak valid.'};
+          }
           responseData = responseText;
         }
       }
 
       if (responseCode >= 200 && responseCode < 300) {
-        return {
-          success: true,
-          data: responseData
-        };
+        const result = {success: true, data: responseData};
+        if (conditionalHeaders && conditionalHeaders['X-Firebase-ETag']) {
+          const headers = response.getHeaders();
+          const header = Object.keys(headers).find(name => name.toLowerCase() === 'etag');
+          result.etag = header ? headers[header] : null;
+        }
+        return result;
+      }
+
+      if (responseCode === 412 && conditionalHeaders && conditionalHeaders['If-Match']) {
+        return {success: false, conflict: true, data: responseData};
       }
 
       console.error(
@@ -242,6 +260,10 @@ class FirebaseDatabaseService {
       console.error(
         'Firebase request gagal: ' + error.message
       );
+      if (isDailyUrlFetchQuota_(error)) {
+        try { cache.put(backoffKey, '1', 120); } catch (cacheError) { /* Retry when the cache recovers. */ }
+        return {success: false, quotaExceeded: true, message: error.message};
+      }
 
       return {
         success: false,
@@ -252,20 +274,22 @@ class FirebaseDatabaseService {
   }
 
 
-  readData(pathString) {
+  readData(pathString, withEtag = false) {
     return this.requestFirebase_(
       'get',
       pathString,
-      null
+      null,
+      withEtag ? {'X-Firebase-ETag': 'true'} : undefined
     );
   }
 
 
-  writeData(pathString, dataObject) {
+  writeData(pathString, dataObject, expectedEtag) {
     return this.requestFirebase_(
       'put',
       pathString,
-      dataObject
+      dataObject,
+      expectedEtag ? {'If-Match': expectedEtag} : undefined
     );
   }
 

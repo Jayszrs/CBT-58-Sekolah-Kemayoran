@@ -1,6 +1,8 @@
-# CBT 58 Sekolah
+# CBT 60 Sekolah
 
-Konfigurasi sekolah mengikuti spreadsheet monitoring yang diberikan pengguna. Pembagian saat ini adalah **maksimal 5 sekolah per akun**: 12 akun operasional (11 x 5 + 1 x 3) dan satu admin pusat terpisah.
+Konfigurasi sekolah mengikuti spreadsheet monitoring. Pembagian saat ini adalah **5 sekolah per akun** untuk 12 akun operasional, dengan satu peran admin pusat terpisah.
+
+SCH-059 (SD GANDHI MEMORIAL INTERCONTINENTAL SCHOOL) dan SCH-060 (SD MUHAMMADIYAH 49) memakai `cbt-grup-12` dengan namespace Firebase masing-masing. Kedua Web App bisa dibuka tanpa login Google. Login admin, tiket superadmin, login siswa, autosave, submit, dan koreksi lulus. Nilai 100 cocok di Sheets dan Firebase, dan data aktif QA sudah dibersihkan. Setiap sekolah memiliki 20 soal contoh. Folder Drive dan spreadsheet data dapat diedit melalui tautan untuk seluruh 60 sekolah. Rute baru portal Sites menunggu publikasi. Status terbaru tercatat di [spreadsheet monitoring](https://docs.google.com/spreadsheets/d/1ctiUbPqLGSxsRsM79SPRIrwucJ9aTeR0wM9UrjR92Ns/edit) dan [laporan QA per sekolah](reports/per-school-functional-qa.json).
 
 ## Sumber dan konfigurasi
 
@@ -9,10 +11,10 @@ Panel super admin publik: https://cbt58-admin-pusat-publik.closedmyna32.chatgpt.
 Soal contoh berada pada mapel **Contoh Latihan SD** dan paket **Contoh 20 Soal SD â€” Latihan** (20 PG campuran Matematika, Bahasa Indonesia, dan IPA). Pilih paket tersebut di Pengaturan Ujian bila ingin memakainya. Penambahan contoh tidak mengaktifkan ujian dan tidak menimpa bank soal sekolah. Laporan aktual penambahan dan QA per sekolah ada di `reports/sample-question-seeding.json` dan `reports/per-school-functional-qa.json`.
 
 - `config/spreadsheet-source.json`: snapshot nama sekolah, palet, tautan yang sudah ada, dan email dari LIST AKUN. Tidak menyimpan password akun Google.
-- `config/schools.json` dan `schools.csv`: konfigurasi 58 sekolah beserta ID dan URL aktual.
-- `config/accounts.json` dan `accounts.csv`: 12 akun operasional dengan email sesuai LIST AKUN. Pemilik admin pusat ditetapkan pengguna menjadi **dimazunj14@gmail.com**; panel aktif dengan akses Kelola pada 18 sekolah.
+- `config/schools.json` dan `schools.csv`: konfigurasi 60 sekolah beserta ID dan URL aktual.
+- `config/accounts.json` dan `accounts.csv`: 12 akun operasional dengan email sesuai LIST AKUN. Pemilik admin pusat adalah **dimazunj14@gmail.com**.
 - Kode pada spreadsheet berbentuk `SCH-001`; ID internal dan namespace Firebase tetap `SCH001` agar resource lama tidak berpindah.
-- `backend/` dan `frontend/`: sumber bersama. `scripts/build.mjs` menghasilkan paket datar `dist/SCH001` sampai `dist/SCH058` dan memperbarui seed inventaris admin pusat.
+- `backend/` dan `frontend/`: sumber bersama. `scripts/build.mjs` menghasilkan paket datar `dist/SCH001` sampai `dist/SCH060` dan memperbarui seed inventaris admin pusat.
 
 ## Pilot AKUN-01
 
@@ -35,6 +37,14 @@ Siswa dapat memilih sekolah di portal ujian bersama Google Apps Script. Halaman 
 [Portal cadangan siswa](https://cbt-student-backup.cbt58-kemayoran-7e1b3e.workers.dev/) menyediakan direktori statis 60 sekolah jika halaman direktori Apps Script sulit dibuka. Login, soal, dan jawaban tetap diproses melalui web app resmi tiap sekolah. Untuk menyediakan direktori yang sama di hosting web lain, jalankan `node scripts/build-student-backup.mjs` lalu unggah `dist/student-backup/index.html` ke folder publik hosting. Pada InfinityFree foldernya `htdocs`. Gunakan URL HTTPS.
 
 [Portal CBT InfinityFree](https://cbt60sekolahkemayoran.wuaze.com/) membuka halaman siswa PHP masing-masing sekolah. Tautan langsung memakai nama sekolah, misalnya `/cbt-php/portal.php?s=sdn-kemayoran-01`. Tautan dengan kode `SCH001` dan alamat lama `/sekolah/sch-001.html` menuju halaman sekolah yang sama. Lihat [panduan InfinityFree](infinityfree/README.md) untuk menyiapkan aplikasi PHP dan database MySQL.
+
+Tautan di tab **LINK SEKOLAH** pada [spreadsheet monitoring](https://docs.google.com/spreadsheets/d/1ctiUbPqLGSxsRsM79SPRIrwucJ9aTeR0wM9UrjR92Ns/edit#gid=100008) dan [daftar 60 sekolah](docs/LINK-58-SEKOLAH.html) memakai jalur Apps Script `/a/~/macros/` untuk browser dengan beberapa akun Google. Hasil pemeriksaan HTTP ada di [laporan Web App](reports/public-webapps.json).
+
+### Reset password
+
+- Superadmin membuka [panel pusat Apps Script](https://script.google.com/a/~/macros/s/AKfycbwZ6vDz9Czb1Pyo0Z63NuOJAbGg3oqRb4BZrDIZ9DFI9ngBC36GehCaUY3_iHDqtDlL6A/exec), memilih sekolah, lalu menekan **Reset password admin** dan mengonfirmasi.
+- Tombol **Reset password admin** di halaman login sekolah dapat dijalankan pemilik Google yang terverifikasi. Pengguna lain mendapat petunjuk untuk menghubungi superadmin.
+- Di **Data Siswa**, admin memilih siswa dan menekan **Reset Password**. Password bawaan memakai nama lengkap siswa dalam huruf kecil tanpa spasi atau tanda baca, diikuti `123`. Reset admin memakai pola yang sama berdasarkan nama sekolah.
 
 1. Buka URL Web App sekolah. Halaman siswa tersedia tanpa login Google.
 2. Pemilik menyelesaikan otorisasi Google aplikasi, termasuk izin Firebase dan email, sebelum operasional. Siswa tidak memberi izin Google.

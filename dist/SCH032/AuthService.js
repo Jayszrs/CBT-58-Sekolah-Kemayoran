@@ -1,30 +1,11 @@
 class StudentAuthenticationService {
   constructor() {
-    this.spreadsheetInstance = getOrCreateSpreadsheet_();
-    this.configurationSheet = this.spreadsheetInstance.getSheetByName('Config');
-    this.studentDataSheet = this.spreadsheetInstance.getSheetByName('Data_Siswa');
     this.firebaseDatabaseInstance = new FirebaseDatabaseService();
     this.scriptCacheMemory = CacheService.getScriptCache();
   }
 
-  fetchActiveConfiguration() {
-    const cachedConfigString = this.scriptCacheMemory.get('GLOBAL_CONFIG_CACHE');
-    if (cachedConfigString) {
-      return JSON.parse(cachedConfigString);
-    }
-
-    const configData = {};
-    const dataMatrix = this.configurationSheet.getDataRange().getValues();
-    for (let index = 0; index < dataMatrix.length; index++) {
-      configData[dataMatrix[index][0]] = dataMatrix[index][1];
-    }
-
-    this.scriptCacheMemory.put('GLOBAL_CONFIG_CACHE', JSON.stringify(configData), 21600);
-    return configData;
-  }
-
-  executeLogin(nisnNumber, authenticationToken) {
-    const activeConfiguration = this.fetchActiveConfiguration();
+  executeLogin(nisnNumber, authenticationToken, sessionToken) {
+    const activeConfiguration = getActiveExamConfiguration_();
 
     const isExamActive = (activeConfiguration['ujian_aktif'] === 'true' || activeConfiguration['ujian_aktif'] === true);
     const validDailyToken = activeConfiguration['token_harian'] || '';
@@ -62,22 +43,23 @@ class StudentAuthenticationService {
     }
 
     
-    const studentCount = this.studentDataSheet.getLastRow() - 1;
-    const targetStudentCellObject = studentCount > 0 ? this.studentDataSheet.getRange(2, 1, studentCount, 1).createTextFinder(String(nisnNumber)).matchEntireCell(true).findNext() : null;
+    const studentDataSheet = getOrCreateSpreadsheet_().getSheetByName('Data_Siswa');
+    const studentCount = studentDataSheet.getLastRow() - 1;
+    const targetStudentCellObject = studentCount > 0 ? studentDataSheet.getRange(2, 1, studentCount, 1).createTextFinder(String(nisnNumber)).matchEntireCell(true).findNext() : null;
 
     if (!targetStudentCellObject) {
-      return { success: false, message: 'NISN tidak ditemukan.' };
+      return { success: false, invalidCredentials: true, message: 'NISN tidak ditemukan.' };
     }
 
     const studentRowIndex = targetStudentCellObject.getRow();
-    const studentRowData = this.studentDataSheet.getRange(studentRowIndex, 1, 1, 4).getValues()[0];
+    const studentRowData = studentDataSheet.getRange(studentRowIndex, 1, 1, 4).getValues()[0];
 
     const individualPassword = String(studentRowData[3] == null ? '' : studentRowData[3]).trim();
     const suppliedCredential = String(authenticationToken == null ? '' : authenticationToken).trim();
     const matchesIndividualPassword = !!individualPassword && suppliedCredential === individualPassword;
     const matchesDailyToken = !!validDailyToken && suppliedCredential.toUpperCase() === String(validDailyToken).toUpperCase();
     if (!matchesIndividualPassword && !matchesDailyToken) {
-      return { success: false, message: 'Password akun atau token ujian tidak valid.' };
+      return { success: false, invalidCredentials: true, message: 'Password akun atau token ujian tidak valid.' };
     }
 
     const currentStudentData = {
@@ -93,45 +75,7 @@ class StudentAuthenticationService {
       }
     }
 
-    const sessionPathString = 'sesi_siswa/' + currentStudentData.nisn;
-    const firebaseSessionResponse = this.firebaseDatabaseInstance.readData(sessionPathString);
-
-    if (firebaseSessionResponse.success && firebaseSessionResponse.data) {
-      const currentStudentStatus = firebaseSessionResponse.data.status;
-      if (currentStudentStatus === 'Aktif' && Number(firebaseSessionResponse.data.auth_expiry) > Date.now()) {
-        return { success: false, message: 'Akun sedang digunakan di perangkat lain.' };
-      }
-
-      if (currentStudentStatus === 'Selesai') {
-        return { success: false, message: 'Anda sudah menyelesaikan ujian ini.' };
-      }
-    }
-
-    const sessionToken = newOpaqueCredential_();
-    const sessionUpdatePayloadObject = {
-      status: 'Aktif',
-      waktu_login: new Date().getTime(),
-      nama_siswa: currentStudentData.nama,
-      school_id: getSchoolMetadata_().schoolId,
-      credential_hash: credentialHash_(sessionToken),
-      auth_expiry: Date.now() + 86400000
-    };
-    const updateSessionResponse = this.firebaseDatabaseInstance.patchData(sessionPathString, sessionUpdatePayloadObject);
-
-    if (!updateSessionResponse.success) {
-      console.error('Kritis: Gagal memperbarui status sesi ke Firebase untuk NISN: ' + currentStudentData.nisn);
-      return { success: false, message: 'Terjadi gangguan koneksi ke server. Silakan coba lagi.' };
-    }
-
-    
-    try {
-      this.studentDataSheet.getRange(studentRowIndex, 5).setValue('Aktif');
-      this.scriptCacheMemory.remove('DATA_SISWA');
-    } catch (e) {
-      console.error('Peringatan: Gagal sinkronisasi status ke Spreadsheet: ' + e.message);
-    }
-
-    return {
+    const loginSuccess = {
       success: true,
       data: {
         nisn: SecurityService.sanitizeData(currentStudentData.nisn),
@@ -140,6 +84,37 @@ class StudentAuthenticationService {
         sessionToken: sessionToken
       }
     };
+    const sessionPathString = 'sesi_siswa/' + currentStudentData.nisn;
+    const sessionRead = this.firebaseDatabaseInstance.readData(sessionPathString, true);
+    if (!sessionRead.success || !sessionRead.etag) return studentServiceUnavailable_(sessionRead);
+
+    const schoolId = getSchoolMetadata_().schoolId;
+    const sessionHash = credentialHash_(sessionToken);
+    const existingLogin = session => {
+      if (session && session.status === 'Selesai') return {success: false, message: 'Anda sudah menyelesaikan ujian ini.'};
+      if (!session || session.status !== 'Aktif' || !(Number(session.auth_expiry) > Date.now())) return null;
+      if (session.school_id === schoolId && session.credential_hash === sessionHash) return loginSuccess;
+      return {success: false, message: 'Akun sedang digunakan di perangkat lain.'};
+    };
+    const sessionResult = existingLogin(sessionRead.data);
+    if (sessionResult) return sessionResult;
+
+    const now = Date.now();
+    const sessionUpdate = Object.assign({}, sessionRead.data, {
+      status: 'Aktif', waktu_login: now, nama_siswa: currentStudentData.nama,
+      school_id: schoolId, credential_hash: sessionHash, auth_expiry: now + 86400000
+    });
+    const update = this.firebaseDatabaseInstance.writeData(sessionPathString, sessionUpdate, sessionRead.etag);
+    if (update.conflict) return existingLogin(update.data) || studentServiceUnavailable_();
+    if (!update.success) return studentServiceUnavailable_(update);
+
+    try {
+      studentDataSheet.getRange(studentRowIndex, 5).setValue('Aktif');
+      this.scriptCacheMemory.remove('DATA_SISWA');
+    } catch (e) {
+      console.error('Peringatan: Gagal sinkronisasi status ke Spreadsheet: ' + e.message);
+    }
+    return loginSuccess;
   }
 
   executeLogout(nisnNumber) {
@@ -153,9 +128,10 @@ class StudentAuthenticationService {
     if (updateSessionResponse.success) {
       
       try {
-        const targetStudentCellObject = this.studentDataSheet.createTextFinder(String(nisnNumber)).matchEntireCell(true).findNext();
+        const studentDataSheet = getOrCreateSpreadsheet_().getSheetByName('Data_Siswa');
+        const targetStudentCellObject = studentDataSheet.createTextFinder(String(nisnNumber)).matchEntireCell(true).findNext();
         if (targetStudentCellObject) {
-          this.studentDataSheet.getRange(targetStudentCellObject.getRow(), 5).setValue('Offline');
+          studentDataSheet.getRange(targetStudentCellObject.getRow(), 5).setValue('Offline');
           this.scriptCacheMemory.remove('DATA_SISWA');
         }
       } catch (e) {
@@ -309,17 +285,24 @@ class AdminAuthenticationService {
   }
 }
 
-function loginSiswa(nisn, currentToken) {
+function loginSiswa(nisn, currentToken, attemptToken) {
   const id = normalizeStudentId_(nisn);
   if (!id || typeof currentToken !== 'string' || !currentToken.trim() || currentToken.length > 256) return {success:false,message:'NISN dan password/token tidak valid.'};
   const cache = CacheService.getScriptCache();
   const key = 'STUDENT_LOGIN_FAIL_' + credentialHash_(id);
   const failures = Number(cache.get(key) || 0);
   if (failures >= 8) return {success:false,message:'Percobaan login terlalu banyak. Coba lagi dalam 5 menit.'};
-  const studentAuthenticationManagerInstance = new StudentAuthenticationService();
-  const result = studentAuthenticationManagerInstance.executeLogin(id, currentToken);
-  if (result.success) cache.remove(key); else cache.put(key, String(failures+1), 300);
-  return result;
+  const sessionToken = typeof attemptToken === 'string' && /^[0-9a-f]{72}$/i.test(attemptToken)
+    ? attemptToken : newOpaqueCredential_();
+  try {
+    const result = new StudentAuthenticationService().executeLogin(id, currentToken, sessionToken);
+    if (result.success) cache.remove(key);
+    if (result.invalidCredentials) cache.put(key, String(failures+1), 300);
+    return result;
+  } catch (error) {
+    console.error('Login siswa gagal diproses: ' + error.message);
+    return studentServiceUnavailable_();
+  }
 }
 
 function checkAdminLoginStatus() {
@@ -361,6 +344,19 @@ function changeAdminPassword_(oldPassword, newPassword) {
   return adminAuthenticationManagerInstance.executePasswordChange(oldPassword, newPassword);
 }
 
+function defaultAccountPassword_(name) {
+  const normalized = String(name || '').normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]/gu, '');
+  return normalized ? normalized + '123' : '';
+}
+
+function resetSchoolAdminPasswordForOwner() {
+  return resetSchoolAdminPassword_('');
+}
+
+function resetSchoolAdminPassword_(actorToken) {
+  return setSchoolAdminPassword_(actorToken, defaultAccountPassword_(getSchoolMetadata_().schoolName));
+}
+
 function setSchoolAdminPassword_(actorToken, newPassword) {
   if (!verifyCentralSchoolSession_(actorToken) && !isGoogleSchoolOwner_()) {
     return {success: false, message: 'Hanya superadmin pusat atau pemilik Google yang dapat mengatur akun admin sekolah.'};
@@ -368,7 +364,10 @@ function setSchoolAdminPassword_(actorToken, newPassword) {
   if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 256) {
     return {success: false, message: 'Password admin harus 8–256 karakter.'};
   }
-  PropertiesService.getScriptProperties().setProperty('ADMIN_PASSWORD', credentialHash_(newPassword));
+  PropertiesService.getScriptProperties().setProperties({
+    ADMIN_PASSWORD: credentialHash_(newPassword),
+    ADMIN_PASSWORD_GENERATION: newOpaqueCredential_()
+  });
   const cache = CacheService.getScriptCache();
   cache.remove('ADMIN_LOGIN_FAILED_ATTEMPTS');
   cache.remove('ADMIN_LOGIN_COOLDOWN');

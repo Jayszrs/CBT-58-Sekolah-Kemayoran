@@ -1,13 +1,17 @@
 
+let schoolSpreadsheetForExecution_;
+
 function getOrCreateSpreadsheet_() {
+  if (schoolSpreadsheetForExecution_) return schoolSpreadsheetForExecution_;
   const scriptPropertiesObject = PropertiesService.getScriptProperties();
-  let spreadsheetIdString = scriptPropertiesObject.getProperty('SPREADSHEET_ID') || getSchoolMetadata_().spreadsheetId;
+  const storedId = scriptPropertiesObject.getProperty('SPREADSHEET_ID');
+  const spreadsheetIdString = storedId || getSchoolMetadata_().spreadsheetId;
   let spreadsheetInstance;
 
   if (spreadsheetIdString) {
     try {
       spreadsheetInstance = SpreadsheetApp.openById(spreadsheetIdString);
-      scriptPropertiesObject.setProperty('SPREADSHEET_ID', spreadsheetIdString);
+      if (!storedId) scriptPropertiesObject.setProperty('SPREADSHEET_ID', spreadsheetIdString);
     } catch (systemError) {
       
       
@@ -30,7 +34,20 @@ function getOrCreateSpreadsheet_() {
     spreadsheetInstance.setSpreadsheetTimeZone('Asia/Jakarta');
     scriptPropertiesObject.setProperty('SCHOOL_TIMEZONE', 'Asia/Jakarta');
   }
+  schoolSpreadsheetForExecution_ = spreadsheetInstance;
   return spreadsheetInstance;
+}
+
+function getActiveExamConfiguration_() {
+  const cache = CacheService.getScriptCache();
+  const cachedConfig = cache.get('ACTIVE_EXAM_CONFIGURATION');
+  if (cachedConfig) return JSON.parse(cachedConfig);
+
+  const rows = getOrCreateSpreadsheet_().getSheetByName('Config').getDataRange().getValues();
+  const config = Object.fromEntries(rows.map(row => [row[0], row[1]]));
+  try { cache.put('ACTIVE_EXAM_CONFIGURATION', JSON.stringify(config), 60); }
+  catch (error) { console.warn('Konfigurasi ujian dibaca langsung; cache tidak tersedia.'); }
+  return config;
 }
 
 

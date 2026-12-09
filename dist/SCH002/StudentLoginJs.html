@@ -1,4 +1,16 @@
 <script>
+function studentLoginAttempt(nisn) {
+  // Gunakan token percobaan yang sama setelah halaman dimuat ulang jika balasan terputus.
+  let pending;
+  try { pending = JSON.parse(sessionStorage.getItem('CBT_LOGIN_ATTEMPT')); } catch (error) {}
+  if (pending?.nisn === nisn && pending.createdAt > Date.now() - 15 * 60 * 1000) return pending.attemptToken;
+
+  const randomBytes = crypto.getRandomValues(new Uint8Array(36));
+  const attemptToken = Array.from(randomBytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  try { sessionStorage.setItem('CBT_LOGIN_ATTEMPT', JSON.stringify({nisn, attemptToken, createdAt: Date.now()})); } catch (error) {}
+  return attemptToken;
+}
+
 function initStudentLogin() {
   document.querySelector('[data-school-name]').textContent = APP_GLOBAL_CONFIG.schoolName;
   
@@ -20,7 +32,7 @@ function initStudentLogin() {
   }
 }
 
-function doStudentLogin() {
+async function doStudentLogin() {
   const nisn = document.getElementById('nisn').value.trim();
   const token = document.getElementById('token').value.trim();
   
@@ -30,26 +42,38 @@ function doStudentLogin() {
   }
   
   const btn = document.getElementById('btn-student-login');
+  if (btn.disabled) return;
   const oriText = btn.innerHTML;
   btn.disabled = true;
   btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
-  
-  api.call('loginSiswa', nisn, token).then(res => {
-    btn.disabled = false;
-    btn.innerHTML = oriText;
+
+  try {
+    const attemptToken = studentLoginAttempt(nisn);
+    // Sebarkan permintaan saat banyak siswa menekan Masuk bersamaan.
+    await new Promise(resolve => setTimeout(resolve, Math.floor(Math.random() * 2500)));
+    if (!btn.isConnected) return;
+    const res = await callStudentWithRetry('loginSiswa', [nisn, token, attemptToken], () => {
+      btn.textContent = 'Server sibuk, mencoba lagi…';
+    });
+    if (!btn.isConnected) return;
     if (res.success) {
       AppStore.user = { role: 'student', data: res.data };
       localStorage.setItem('CBT_SESSION', JSON.stringify(AppStore.user));
+      try { sessionStorage.removeItem('CBT_LOGIN_ATTEMPT'); } catch (error) {}
       showToast(`Selamat datang, ${res.data.nama}`, 'success');
       
       navigateTo('student-exam');
     } else {
+      if (!res.retryable) {
+        try { sessionStorage.removeItem('CBT_LOGIN_ATTEMPT'); } catch (error) {}
+      }
       showToast(res.message, 'error');
     }
-  }).catch(() => {
+  } catch (error) {
+    if (btn.isConnected) showToast('Koneksi ke server ujian belum berhasil. Silakan tekan Masuk Ujian lagi.', 'error');
+  } finally {
     btn.disabled = false;
     btn.innerHTML = oriText;
-    showToast('Gagal terhubung ke server', 'error');
-  });
+  }
 }
 </script>

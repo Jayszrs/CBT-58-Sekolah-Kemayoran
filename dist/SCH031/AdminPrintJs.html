@@ -209,15 +209,16 @@ function printParticipantCards() {
   }
   const win = openPrintWindowLoading();
   if (!win) return;
-  const schoolTitle = (typeof APP_GLOBAL_CONFIG !== 'undefined' && APP_GLOBAL_CONFIG.nama_ujian) ? APP_GLOBAL_CONFIG.nama_ujian : 'CBT-GAS';
+  const schoolTitle = APP_GLOBAL_CONFIG.schoolName || APP_GLOBAL_CONFIG.nama_ujian || 'CBT';
   const cards = siswaList.slice().sort(function (a, b) { return String(a.nisn).localeCompare(String(b.nisn), 'id', { numeric: true }); });
   const pages = [];
-  for (let i = 0; i < cards.length; i += 10) {
-    const chunk = cards.slice(i, i + 10);
+  for (let i = 0; i < cards.length; i += 6) {
+    const chunk = cards.slice(i, i + 6);
     const cardHtml = chunk.map(function (s) {
       const hasPassword = String(s.password || '').trim().length > 0;
-      const passwordText = hasPassword ? escapePrintHtml(s.password) : 'BELUM DIATUR';
-      const instruction = hasPassword ? 'Login menggunakan NISN dan password akun di atas.' : 'Password akun belum diatur. Minta token ujian kepada pengawas.';
+      const passwordText = hasPassword ? escapePrintHtml(s.password) : (s.hasPassword ? 'Hubungi admin sekolah' : 'BELUM DIATUR');
+      const instruction = hasPassword ? 'Login menggunakan NISN dan password akun di atas.' : (s.hasPassword
+        ? 'Gunakan NISN dan password yang dibagikan admin sekolah.' : 'Password akun belum diatur. Minta token ujian kepada pengawas.');
       return '<article class="participant-card">' +
         '<p class="card-school">' + escapePrintHtml(schoolTitle) + '</p>' +
         '<h2 class="card-title">KARTU PESERTA UJIAN</h2>' +

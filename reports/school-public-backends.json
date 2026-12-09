@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-11-23T06:50:45.485Z",
+  "checked_at": "2026-12-06T14:16:59.545Z",
   "mode": "LIVE_ANONYMOUS_SCHOOL_BACKEND",
   "passed": true,
   "schools": [
@@ -125,6 +125,20 @@
     {
       "school": "SCH-058",
       "school_id": "SCH058",
+      "bootstrap": true,
+      "admin_handoff": true,
+      "admin_ping": true
+    },
+    {
+      "school": "SCH-059",
+      "school_id": "SCH059",
+      "bootstrap": true,
+      "admin_handoff": true,
+      "admin_ping": true
+    },
+    {
+      "school": "SCH-060",
+      "school_id": "SCH060",
       "bootstrap": true,
       "admin_handoff": true,
       "admin_ping": true

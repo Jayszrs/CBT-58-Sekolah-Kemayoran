@@ -1031,7 +1031,7 @@ async function uploadImageInput(input, fallbackRef, filenamePrefix) {
 
   const response = await api.call('executeAdminAction', AppStore.user.data.token, 'uploadImage', { base64Data: compressedBase64, filename: filename });
   if (!response || !response.success || !response.url) {
-    throw new Error(response && response.message ? response.message : 'Gagal mengunggah gambar ke Google Drive.');
+    throw new Error(response && response.message ? response.message : 'Gagal mengunggah gambar soal.');
   }
   return response.url;
 }
@@ -1590,28 +1590,14 @@ const QUESTION_EXCEL_HEADERS = [
   'Mata Pelajaran'
 ];
 
-function questionWorkbookSheet(rows, name) {
-  const sheet = XLSX.utils.aoa_to_sheet(rows);
-  sheet['!cols'] = [
-    { wch: 18 }, { wch: 32 }, { wch: 42 }, { wch: 48 }, { wch: 42 },
-    { wch: 48 }, { wch: 48 }, { wch: 32 }, { wch: 10 }, { wch: 22 }
-  ];
-  if (rows.length > 1 && normalizeQuestionExcelHeader(rows[0][0]) === 'tipe') sheet['!autofilter'] = { ref: 'A1:J' + rows.length };
-  return sheet;
-}
+const QUESTION_EXCEL_WIDTHS = [18, 30, 43, 52, 37, 48, 36, 26, 10, 22];
 
 function downloadImportTemplate() {
-  if (typeof XLSX === 'undefined') {
-    showToast('Library Excel belum berhasil dimuat. Muat ulang halaman.', 'error');
-    return;
-  }
-
-  const workbook = XLSX.utils.book_new();
   const guideRows = [
-    ['PANDUAN IMPORT BANK SOAL CBT-GAS'],
+    ['Panduan Impor Bank Soal CBT'],
     ['Isi data pada sheet Template_Soal mulai baris kedua. Sheet Contoh hanya sebagai referensi dan tidak akan dipilih otomatis saat import.'],
     ['Kolom wajib: Tipe dan Pertanyaan. Bobot minimal 1. Mata Pelajaran harus sesuai dengan nama mapel pada menu administrator.'],
-    ['Tipe yang didukung: PG, PG Kompleks, Isian Singkat, Menjodohkan, Benar Salah, Sesuai Tidak Sesuai.'],
+    ['Tipe yang didukung: PG, PG Kompleks, Isian Singkat, Esai, Menjodohkan, Benar Salah, Sesuai Tidak Sesuai.'],
     ['PG: Opsi dipisahkan dengan |. Kunci Jawaban diisi teks opsi yang benar atau huruf A/B/C/D/E.'],
     ['PG Kompleks: Opsi dipisahkan dengan |. Kunci Jawaban berisi beberapa jawaban benar yang dipisahkan dengan |.'],
     ['Isian Singkat: Kunci Jawaban diisi jawaban singkat.'],
@@ -1620,18 +1606,10 @@ function downloadImportTemplate() {
     ['Link Gambar Soal: isi dengan tautan file gambar dari menu Bagikan pada Google Drive.'],
     ['Link Gambar Opsi: urutannya harus sama dengan Opsi dan dipisahkan dengan |. Untuk Menjodohkan, gunakan LINK_KIRI:::LINK_KANAN dan pisahkan pasangan dengan |.'],
     ['Untuk gambar saja tanpa teks, kosongkan bagian teks opsi tetapi tetap isi link gambarnya. Posisi opsi harus tetap dipisahkan dengan |.'],
-    ['Pastikan akun Google pemilik aplikasi memiliki akses ke file gambar sumber saat import. File akan disalin ke folder media privat CBT-GAS; tidak perlu mengaktifkan tautan publik.'],
+    ['Untuk InfinityFree, gambar baru dari Drive harus dapat diunduh lewat tautan. Gambar yang sudah ada di bank soal InfinityFree dapat digunakan kembali.'],
     ['Teks Pendukung dan Pertanyaan dapat berisi teks biasa atau HTML sederhana. Jangan mengubah nama header kolom.'],
     ['Simpan file sebagai Excel Workbook (*.xlsx).']
   ];
-  XLSX.utils.book_append_sheet(workbook, questionWorkbookSheet(guideRows, 'Panduan'), 'Panduan');
-
-  XLSX.utils.book_append_sheet(
-    workbook,
-    questionWorkbookSheet([QUESTION_EXCEL_HEADERS], 'Template_Soal'),
-    'Template_Soal'
-  );
-
   const exampleRows = [
     QUESTION_EXCEL_HEADERS,
     ['PG', 'Pilih satu jawaban yang benar.', '', 'Apa ibu kota Indonesia?', '', 'Jakarta|Surabaya|Bandung|Medan', '', 'Jakarta', 1, 'IPS'],
@@ -1641,8 +1619,11 @@ function downloadImportTemplate() {
     ['Benar Salah', '', '', 'Tentukan benar atau salah.', '', 'Jakarta ibu kota Indonesia|Indonesia berada di Asia|Matahari mengelilingi bumi', '', 'Benar|Benar|Salah', 2, 'IPA'],
     ['Sesuai Tidak Sesuai', '', '', 'Tentukan kesesuaian pernyataan.', '', 'Daun menyerap cahaya|Akar menyerap air|Bulan menghasilkan cahaya sendiri', '', 'Sesuai|Sesuai|Tidak Sesuai', 1, 'IPA']
   ];
-  XLSX.utils.book_append_sheet(workbook, questionWorkbookSheet(exampleRows, 'Contoh'), 'Contoh');
-  XLSX.writeFile(workbook, 'Template_Import_Bank_Soal_CBT.xlsx');
+  writeCbtWorkbook([
+    {name:'Template_Soal', rows:[QUESTION_EXCEL_HEADERS], widths:QUESTION_EXCEL_WIDTHS},
+    {name:'Contoh', rows:exampleRows, widths:QUESTION_EXCEL_WIDTHS},
+    {name:'Panduan', rows:guideRows, widths:[100], filter:false}
+  ], 'Template_Import_Bank_Soal_CBT.xlsx').catch(error => showToast(error.message,'error'));
 }
 
 function normalizeQuestionExcelHeader(value) {
@@ -1667,6 +1648,7 @@ function getQuestionColumnIndex(headers, aliases) {
 function normalizeExcelDriveReference(value) {
   const raw = String(value == null ? '' : value).trim();
   if (!raw) return '';
+  if (/^CBT_MEDIA:SCH\d{3}:[a-f0-9]{64}\.(png|jpg|webp)$/.test(raw)) return raw;
   if (raw.indexOf('DRIVE_ID:') === 0) return raw;
   let match = raw.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
   if (!match) match = raw.match(/[?&]id=([a-zA-Z0-9_-]+)/i);
@@ -1697,6 +1679,7 @@ function normalizeQuestionType(value) {
   if (text === 'pg' || text === 'pilihan ganda') return 'PG';
   if (text === 'pg kompleks' || text === 'pilihan ganda kompleks') return 'PG Kompleks';
   if (text === 'isian singkat' || text === 'isian') return 'Isian Singkat';
+  if (text === 'esai' || text === 'essay') return 'Esai';
   if (text === 'menjodohkan' || text === 'matching') return 'Menjodohkan';
   if (text === 'benar salah' || text === 'true false' || text === 'true/false') return 'Benar Salah';
   if (text === 'sesuai tidak sesuai' || text === 'sesuai/tidak sesuai') return 'Sesuai Tidak Sesuai';
@@ -1813,7 +1796,7 @@ function parseQuestionRowFromExcel(row, col, excelRowNumber) {
       if (left && right) kunciJawaban[left] = right;
     });
     if (Object.keys(kunciJawaban).length < 2) throw new Error('Baris ' + excelRowNumber + ': Menjodohkan minimal memiliki 2 pasangan kunci dengan format kiri:::kanan.');
-  } else if (tipe === 'Isian Singkat') {
+  } else if (tipe === 'Isian Singkat' || tipe === 'Esai') {
     opsi = [];
     opsiGambar = [];
     kunciJawaban = kunciRaw;
@@ -1837,7 +1820,7 @@ function parseQuestionRowFromExcel(row, col, excelRowNumber) {
 }
 
 function parseImportedXlsxWorkbook(workbook) {
-  const preferredNames = ['Template_Soal', 'Bank_Soal'];
+  const preferredNames = ['Data_Impor', 'Template_Soal', 'Bank_Soal'];
   let selectedSheetName = preferredNames.find(name => workbook.Sheets[name]);
   let rows = null;
   let headerIndex = -1;
@@ -1960,11 +1943,41 @@ function questionKeyToExcel(value, options) {
   return String(value == null ? '' : value);
 }
 
-function exportBankSoalExcel() {
-  if (typeof XLSX === 'undefined') {
-    showToast('Library Excel belum berhasil dimuat. Muat ulang halaman.', 'error');
-    return;
+async function embedQuestionImages(pictures) {
+  const thumbs = new Map();
+  const urls = Object.create(null);
+  const refs = [...new Set(pictures.map(image => image.ref))];
+  for (let start=0; start<refs.length; start+=25) {
+    const batch = refs.slice(start,start+25);
+    const links = await getAdminImageBatch(batch).catch(() => getAdminImageBatch(batch)).catch(() => ({}));
+    Object.assign(urls, links);
   }
+  const pending = refs.filter(ref => urls[ref]);
+  const convert = async ref => {
+    const response = await fetch(urls[ref], {signal:AbortSignal.timeout(15000)});
+    if (!response.ok) throw Error('Gambar belum tersedia');
+    const bitmap = await createImageBitmap(await response.blob());
+    try {
+      const scale = Math.min(1, 310/bitmap.width, 200/bitmap.height);
+      const width = Math.max(1, Math.round(bitmap.width*scale));
+      const height = Math.max(1, Math.round(bitmap.height*scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, width, height);
+      thumbs.set(ref, {uri:canvas.toDataURL('image/png'),width,height});
+    } finally { bitmap.close(); }
+  };
+  await Promise.all(Array.from({length:Math.min(4,pending.length)},async () => {
+    while (pending.length) {
+      const ref = pending.shift();
+      await convert(ref).catch(() => convert(ref)).catch(() => {});
+    }
+  }));
+  return thumbs;
+}
+
+function exportBankSoalExcel() {
   const button = document.querySelector('.page-header-actions button[onclick="exportBankSoalExcel()"]');
   const originalText = button ? button.innerHTML : '';
   if (button) {
@@ -1972,10 +1985,12 @@ function exportBankSoalExcel() {
     button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyiapkan...';
   }
 
-  api.call('executeAdminAction', AppStore.user.data.token, 'exportSoal', {}).then(function(questions) {
+  api.call('executeAdminAction', AppStore.user.data.token, 'exportSoal', {}).then(async function(questions) {
     if (!Array.isArray(questions)) throw new Error((questions && questions.message) || 'Bank soal tidak dapat diakses.');
     const rows = [QUESTION_EXCEL_HEADERS];
-    (Array.isArray(questions) ? questions : []).forEach(function(question) {
+    const review = [['No.','Mata Pelajaran','Tipe','Petunjuk','Teks Pendukung','Pertanyaan','Pilihan Jawaban','Kunci','Bobot','Gambar']];
+    const pictures = [];
+    questions.forEach(function(question, index) {
       const type = question.tipe || '';
       const options = Array.isArray(question.opsi) ? question.opsi : [];
       const images = Array.isArray(question.opsi_gambar) ? question.opsi_gambar : [];
@@ -1983,19 +1998,28 @@ function exportBankSoalExcel() {
       let imagesCell = '';
       let keysCell = '';
 
+      const number = index+1;
+      if (question.url_gambar) pictures.push({number, part:'Gambar soal', ref:question.url_gambar});
+      images.forEach((value, position) => {
+        const option = String.fromCharCode(65+position);
+        if (typeof value==='string' && value) pictures.push({number, part:'Opsi '+option, ref:value});
+        if (value?.kunci) pictures.push({number, part:'Pasangan '+(position+1)+' kiri', ref:value.kunci});
+        if (value?.nilai) pictures.push({number, part:'Pasangan '+(position+1)+' kanan', ref:value.nilai});
+      });
+
       if (type === 'Menjodohkan') {
         optionsCell = options.map(function(pair) {
           const parts = String(pair || '').split(':::');
-          return [visibleOptionText(parts[0] || ''), visibleOptionText(parts.slice(1).join(':::'))].join(':::');
+          return parts.join(':::');
         }).join('|');
         imagesCell = images.map(function(image) {
           const item = image && typeof image === 'object' ? image : {};
           return driveReferenceToExcelLink(item.kunci || '') + ':::' + driveReferenceToExcelLink(item.nilai || '');
         }).join('|');
         const keyObject = question.kunci_jawaban && typeof question.kunci_jawaban === 'object' ? question.kunci_jawaban : {};
-        keysCell = Object.keys(keyObject).map(key => visibleOptionText(key) + ':::' + visibleOptionText(keyObject[key])).join('|');
+        keysCell = Object.keys(keyObject).map(key => key + ':::' + keyObject[key]).join('|');
       } else {
-        optionsCell = options.map(value => visibleOptionText(value)).join('|');
+        optionsCell = options.join('|');
         imagesCell = images.map(value => driveReferenceToExcelLink(typeof value === 'string' ? value : '')).join('|');
         if (Array.isArray(question.kunci_jawaban)) {
           keysCell = question.kunci_jawaban.map(value => questionKeyToExcel(value, options)).join('|');
@@ -2016,20 +2040,39 @@ function exportBankSoalExcel() {
         Number(question.bobot || 1),
         question.mapel || ''
       ]);
+      const clean = value => cbtExcelText(visibleOptionText(value));
+      const choiceText = options.map((value,pos) => {
+        if (type==='Menjodohkan') return (pos+1)+'. '+String(value).split(':::').map(clean).join(' ↔ ');
+        return String.fromCharCode(65+pos)+'. '+(clean(value) || (images[pos] ? '(gambar)' : ''));
+      }).join('\n');
+      const readableKey = keysCell.split('|').map(key => key.split(':::').map(clean).join(' ↔ ')).join('\n');
+      review.push([number,question.mapel || '',type,cbtExcelText(question.petunjuk),cbtExcelText(question.teks_pendukung),
+        cbtExcelText(question.pertanyaan),choiceText,readableKey,Number(question.bobot || 1),
+        question.url_gambar || images.some(Boolean) ? 'Lihat Gambar_Soal' : '']);
     });
 
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, questionWorkbookSheet(rows, 'Bank_Soal'), 'Bank_Soal');
+    if (button && pictures.length) button.textContent = 'Memuat gambar…';
+    const thumbnails = await embedQuestionImages(pictures);
+    const gallery = [['No. Soal', 'Letak Gambar', 'Sumber', 'Pratinjau']];
+    const placements = [];
+    let missing=0;
+    for (const picture of pictures) {
+      const source = driveReferenceToExcelLink(picture.ref);
+      const image = thumbnails.get(picture.ref);
+      gallery.push([picture.number,picture.part,source.startsWith('https://drive.google.com/')
+        ? cbtExcelLink(source,'Buka Google Drive') : 'Media CBT',image ? '' : 'Pratinjau belum tersedia']);
+      if (image) placements.push({row:gallery.length,column:4,image}); else missing++;
+    }
     const guideRows = [
-      ['PANDUAN FILE EXPORT BANK SOAL'],
-      ['File ini berisi seluruh soal pada bank soal. Untuk mengimpor kembali, gunakan sheet Bank_Soal.'],
-      ['Tautan gambar diekspor sebagai tautan Google Drive. Pastikan file tetap dapat diakses oleh akun pemilik aplikasi.'],
-      ['Jangan mengubah struktur header kolom.']
+      ['Panduan Bank Soal'],
+      ['Bank_Soal menyajikan teks yang sudah dirapikan. Gambar_Soal berisi pratinjau gambar pertanyaan dan opsi, beserta tautan sumber Drive yang tersedia.'],
+      ['Untuk mengimpor kembali, gunakan Data_Impor. Sheet ini menyimpan format asli soal, termasuk HTML untuk teks berformat. Pertahankan header kolom.']
     ];
-    XLSX.utils.book_append_sheet(workbook, questionWorkbookSheet(guideRows, 'Panduan'), 'Panduan');
-    const dateTag = new Date().toISOString().slice(0, 10);
-    XLSX.writeFile(workbook, 'Export_Bank_Soal_CBT_' + dateTag + '.xlsx');
-    showToast(rows.length - 1 + ' soal berhasil diekspor.', 'success');
+    const sheets = [{name:'Bank_Soal',rows:review,widths:[8,21,18,30,42,54,34,25,9,22]}];
+    if (pictures.length) sheets.push({name:'Gambar_Soal',rows:gallery,widths:[12,24,25,49],images:placements});
+    sheets.push({name:'Data_Impor',rows,widths:QUESTION_EXCEL_WIDTHS}, {name:'Panduan',rows:guideRows,widths:[100],filter:false});
+    await writeCbtWorkbook(sheets,cbtExcelFilename('Bank_Soal_CBT'));
+    showToast(questions.length+' soal berhasil diekspor.'+(missing?' '+missing+' pratinjau belum termuat.':''), missing?'warning':'success');
   }).catch(function(error) {
     console.error('Export bank soal gagal:', error);
     showToast(error && error.message ? error.message : 'Gagal mengambil data bank soal untuk diekspor.', 'error');

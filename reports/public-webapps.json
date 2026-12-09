@@ -1,353 +1,1211 @@
 {
-  "checked_at": "2026-11-23T02:10:57.486Z",
+  "checked_at": "2026-12-06T14:49:16.887Z",
+  "passed": true,
   "results": [
     {
       "school": "SCH-001",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN KEMAYORAN 01"
+      "title": "CBT | SDN KEMAYORAN 01",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbxhgwKz62beolFCvFxqNMIH2uJWB1H-2ac2Xot-gKbtNRSAIY5DLvadRS6Obg0vbnYq/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN KEMAYORAN 01"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-002",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN KEMAYORAN 07 PG"
+      "title": "CBT | SDN KEMAYORAN 07 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbydz1_astfbEniZFTSoPMBWwlL_kK2qwe1aFNDXfk6YpRAuLRm6CYhnASE9pcCsAkVk8A/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN KEMAYORAN 07 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-003",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN KEMAYORAN 09 PG"
+      "title": "CBT | SDN KEMAYORAN 09 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbw6Gr7amR5VWDqBNetoO8PSWQ8Xoc7ejS-tEXXfDDM-NHKuskJcYymJccwLGwCWM4b6Ig/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN KEMAYORAN 09 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-004",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN KEMAYORAN 13 PG"
+      "title": "CBT | SDN KEMAYORAN 13 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbzOY-R-vbdouWLhffzDTBMsATA4cRnyx73dF9lFgwrYHBOiek2N4vfKaSakAzBkJK851A/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN KEMAYORAN 13 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-005",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN KEMAYORAN 15"
+      "title": "CBT | SDN KEMAYORAN 15",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbyrwxI57wzyP7OFFeotbtEYyxyt5XLr4FiKlViBeCeG6F7GnS9pj8IZo_MO6jCSKO1j/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN KEMAYORAN 15"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-006",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN UTAN PANJANG 01"
+      "title": "CBT | SDN UTAN PANJANG 01",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbyPgHn_zSXc3WynxwYbDN-xg8tEJwRSNQynJYKB8FeaoSPZlnBVZwU_xwq0zqCEPCLv/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN UTAN PANJANG 01"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-007",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN UTAN PANJANG 03"
+      "title": "CBT | SDN UTAN PANJANG 03",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbwpKvBxDKY3Rgfy5a0Tnlmq83Lbx_1PmMbvDrnkuR1PuBzZpXDbfqaNwzeaQw4ToG1d/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN UTAN PANJANG 03"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-008",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN GUNUNG SAHARI SELATAN 01"
+      "title": "CBT | SDN GUNUNG SAHARI SELATAN 01",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbxv5aU9LYQQ7X5Jg0i2R5MLHLIXaleYeGfEjvmEvqUGXNtr2wGU0F-jQfeKxLphIlSq/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN GUNUNG SAHARI SELATAN 01"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-009",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN HARAPAN MULIA 01"
+      "title": "CBT | SDN HARAPAN MULIA 01",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbwftk-WjbCAdIcCXfKpwyH3VUHsmMcf8ILPMKm2jMCmUPN_iECAs36e1QVdvLF1RB1MUQ/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN HARAPAN MULIA 01"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-010",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN HARAPAN MULIA 03"
+      "title": "CBT | SDN HARAPAN MULIA 03",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbwwL4q3EqeX1OsfaAEms5JmcH__RusshHOugTvlT580KwjP1qcZ0Etc3q1lY-owEbTM/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN HARAPAN MULIA 03"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-011",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN KEBON KOSONG 01 PG"
+      "title": "CBT | SDN KEBON KOSONG 01 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbyYWqGrYJwJDYXwkZ11Ee5LMpMv3lI_JASA72fZ7ojlrdMeSxo26sdZGxM41Q2EXBKXmA/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN KEBON KOSONG 01 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-012",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN KEBON KOSONG 02 PG"
+      "title": "CBT | SDN KEBON KOSONG 02 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbxHsJOsoVrHx_roa_RmEK0MTTvZXF_YbqEZm-NlGY3ZSgcV8dV8g05gbvWwQ6X47iHIRw/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN KEBON KOSONG 02 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-013",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN KEBON KOSONG 03 PG"
+      "title": "CBT | SDN KEBON KOSONG 03 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbzIFbEkMOzLf_QufyS42eyboFlj32iZpXZd0KkSy8wi3_hBsCHEiaOZJ6cC1hVyBXpaew/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN KEBON KOSONG 03 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-014",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN KEBON KOSONG 05 PG"
+      "title": "CBT | SDN KEBON KOSONG 05 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbzhEP0WXbfYdv7a-6n9lSbnzctbg5neZMZuwMZ3UhNOJo-vnCNdENm_YOowJJCuhdCk/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN KEBON KOSONG 05 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-015",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN KEBON KOSONG 09"
+      "title": "CBT | SDN KEBON KOSONG 09",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbxvBGlIXOhH4Jd5XRnflT7ZAUsKtU4KKP8JsZ0IlaNftb6r-K-zeYbda9Y6GALSDrlNZQ/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN KEBON KOSONG 09"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-016",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN KEBON KOSONG 13"
+      "title": "CBT | SDN KEBON KOSONG 13",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbzDVGsS6WrmJBNuLCkEPH7rWZg2e4MkuWOo2aB_oS7zx1BINtiY7wS-WvR9oNfOAys/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN KEBON KOSONG 13"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-017",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN KEBON KOSONG 15 PG"
+      "title": "CBT | SDN KEBON KOSONG 15 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbw_VmRcI5nYmxsIxXFQafH-6AdF1ESEJCqXwKxDzJtngDxAyVDr9eVKI5P_mRxiX4pB7g/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN KEBON KOSONG 15 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-018",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN KEBON KOSONG 16 PG"
+      "title": "CBT | SDN KEBON KOSONG 16 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbzkhH5JfQiC_S24GBgIO89nYbsVQKf8ppK4EFZJplpci_DlNkKi-uqcBwx6zNWm38EUyA/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN KEBON KOSONG 16 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-019",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN KEBON KOSONG 17 PG"
+      "title": "CBT | SDN KEBON KOSONG 17 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbwQnuXemEi2htFiW-XKPZJ9g1Q2_WK6hpJAE-v3uaBAXYUfINhJ2oFP1JtL8RwTn0Ik/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN KEBON KOSONG 17 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-020",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN SERDANG 01 PG"
+      "title": "CBT | SDN SERDANG 01 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbyq_ZN-GTcW5Hm9CuBoY-KjYhopXOHBLDYQ6rXzp21s-fAVbl9vhOwbuHfVlqPDh_dA/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN SERDANG 01 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-021",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN SERDANG 05 PG"
+      "title": "CBT | SDN SERDANG 05 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbxsYHMFzZY7CeY30EwLqRVEOVi_G-qPXhWCSxoxq9RqxM4XorUPVR4xHnV6mXJITucSpw/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN SERDANG 05 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-022",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN SERDANG 07"
+      "title": "CBT | SDN SERDANG 07",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbylKwwUx4XbltHLIZ4mXN2nHS-nzYJs-2m2D-03_kJdwgMNjq2CQPQCUIbUZuZEWC_7/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN SERDANG 07"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-023",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN SERDANG 11"
+      "title": "CBT | SDN SERDANG 11",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbxzyNX-MU1GKGKbTFsVSuyfbvmY16Xg2B1JYdu4HNF466iPA9XzgHTrhLFQtOk5e-WUPw/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN SERDANG 11"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-024",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN SERDANG 13 PG"
+      "title": "CBT | SDN SERDANG 13 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbxo_EZ-Ouq-lFnHW4nfmWY246ZKLeZ1FACbcrnueUTdVcUIZ0mCaghDddcxIYHyEmH8aQ/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN SERDANG 13 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-025",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN CEMPAKA BARU 03 PG"
+      "title": "CBT | SDN CEMPAKA BARU 03 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbzl0xMtbvyiUc-VsOltWgfkEuGUM9A6IhuTKKfzS9Ht4pSMojSz28YLgX0YN3k93gCg/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN CEMPAKA BARU 03 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-026",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN CEMPAKA BARU 05 PG"
+      "title": "CBT | SDN CEMPAKA BARU 05 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbzgW37yHHap-hMOyXZhNHSBuD7itxRyyWlNJsaz1s5jIc0hksKyit67U2TKoNiEhBmA/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN CEMPAKA BARU 05 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-027",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN CEMPAKA BARU 07 PG"
+      "title": "CBT | SDN CEMPAKA BARU 07 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbyvSdE-4_D5amahZwo_-hzA4hJgW5FysT6vYixUZXfzZ7EEZeYS86pZRVLTWJLM0ls/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN CEMPAKA BARU 07 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-028",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN CEMPAKA BARU 12 PG"
+      "title": "CBT | SDN CEMPAKA BARU 12 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbyiYwa21lALyc37Tr98OsQm7Y3DF7vCU7Kvm4Uf-4YvAEW76CcMzvNANEA1WB8-xLk/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN CEMPAKA BARU 12 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-029",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN SUMUR BATU 01 PG"
+      "title": "CBT | SDN SUMUR BATU 01 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbx3ZGdwZbL2lyUPF6I-lBri1ixKF36vMspUtN8r8p3GIjrBjMnGCBu7BNY25n_WwA/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN SUMUR BATU 01 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-030",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN SUMUR BATU 03 PG"
+      "title": "CBT | SDN SUMUR BATU 03 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbyvFeqxm8p9KLQlSW5XnVFnvpaBkAIzeofIZx4MurViN3_qewIyzppPuenwp-fbbrrl/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN SUMUR BATU 03 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-031",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN SUMUR BATU 06"
+      "title": "CBT | SDN SUMUR BATU 06",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbzfkql5mhrVvqj_x0197vz5DqSblZ0Q7FX4-adhj21gZBvoSyxXQZamnTB_pDfjDl6z1A/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN SUMUR BATU 06"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-032",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN SUMUR BATU 08"
+      "title": "CBT | SDN SUMUR BATU 08",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbwDIaqet3hJv_wN8YVhjvMYBzBMmhHkB8skgiJRe7DLN6GvLvHOIfCN1KXhvPTConLd/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN SUMUR BATU 08"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-033",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN SUMUR BATU 12 PG"
+      "title": "CBT | SDN SUMUR BATU 12 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbyPaLeidKi38ukCXA2T9XEzq2g6RL-DhWuUJ9hxfO6M1RGpxp9ZkzTjiJU0Eug44H-Y/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN SUMUR BATU 12 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-034",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN SUMUR BATU 14 PG"
+      "title": "CBT | SDN SUMUR BATU 14 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycby3_LfvQC7QMTImZVTkJr-TWY60rkU6LYkwgxt3Nk9Hcyq2ZsdZVusT7aev96SNxk7n/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN SUMUR BATU 14 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-035",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN CEMPAKA BARU 01"
+      "title": "CBT | SDN CEMPAKA BARU 01",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbwzT-SXkmbOSvPVL6vCk65jnmxLUIBEfUjxCZ-XqusjOPgNsL9VVb35SL6oJnHdSKFF/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN CEMPAKA BARU 01"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-036",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN CEMPAKA BARU 09 PG"
+      "title": "CBT | SDN CEMPAKA BARU 09 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbyUhG9FnhTYDIHwz8x_0aB8Bm2B3g1btpwQGLmkTHLRaiNohyT444Ur5tL81UinrP6W/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN CEMPAKA BARU 09 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-037",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDN CEMPAKA BARU 11 PG"
+      "title": "CBT | SDN CEMPAKA BARU 11 PG",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbyeQfhEET30LD8mfyGwhmAMS50Hlizb6IR4XoUJ1vt3GXqioi6jCf8m-qhxAxZALTB-/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDN CEMPAKA BARU 11 PG"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-038",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SD AL-MARHAMAH"
+      "title": "CBT | SD AL-MARHAMAH",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbwMZ3Y8wx6_CtjgUphA0aw4JKhu_fjFc47Ws4vEprO_Rc0mRbnW7R02iQ_W2_pWnalc/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SD AL-MARHAMAH"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-039",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDS AL-MUDDATSIRIYAH"
+      "title": "CBT | SDS AL-MUDDATSIRIYAH",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbwCS2JeCBniZMU2PRHlFk480GxIjobulkFDBNDZWX7XR_PtmzIsEO_1aH1LKRQnZVbz/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDS AL-MUDDATSIRIYAH"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-040",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDS AS-SALAM"
+      "title": "CBT | SDS AS-SALAM",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbzpbapg9QFfWNNE6mhHLf_QJuwmfBZle7WhjozDsOy1XlP_KfMCTszbO48vcC0ekUBhpA/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDS AS-SALAM"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-041",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDS BUDI MULIA"
+      "title": "CBT | SDS BUDI MULIA",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbzNYf9x_TpzRKBCBl21QyXxfAp8ye4MepR_jT4-UWr1mWDl8U-ovRMnI0xT5VaAJBnCdQ/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDS BUDI MULIA"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-042",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDS KARTINI"
+      "title": "CBT | SDS KARTINI",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbxtBOjmM_3AiUObKYLZr7Tk8GMDX8vbksTbj_7JQAvyJGZSpGpNAoopD3bXxwEVfBDv/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDS KARTINI"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-043",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDS KARMEL"
+      "title": "CBT | SDS KARMEL",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbwWxmDbdNFlHDOndy4XzUbgL4BtXj7T5yI2GqpEqmi5kLOOW6WGG3iXBPmYCUQasU9l/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDS KARMEL"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-044",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDS KRISTEN KANAAN"
+      "title": "CBT | SDS KRISTEN KANAAN",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbwKs8Fuf_sVO19ow9cBLAUwUNWjgGBzOkNZWycs9ajqM4XOBWiOWr6KKU3dCqbDVGwTDg/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDS KRISTEN KANAAN"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-045",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDS MUHAMMADIYAH I"
+      "title": "CBT | SDS MUHAMMADIYAH I",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycby4R29RHk-Ob7JxqsyW7BOxR7NfaByx3SPB3U4Jt0Ol_7SPxTkt_VSleEJ4VLC9aLmp/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDS MUHAMMADIYAH I"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-046",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDS NURANI"
+      "title": "CBT | SDS NURANI",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbw9tXGjnRE_u2DRzgqUgXAmjtdsDuTOAqt4PcvnVDN47FB7TeBmwc47k5tCmSa8cgGb/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDS NURANI"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-047",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDS TAMAN SISWA"
+      "title": "CBT | SDS TAMAN SISWA",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbycKsp8haZkD5ZKq4yENO8wu597zjjsVl7OV-hFk4pYzw5XoayuLBwNW-8sz2JP2N7nmQ/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDS TAMAN SISWA"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-048",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDS TP KENCANA"
+      "title": "CBT | SDS TP KENCANA",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbyuzfiQf3PtdR_4gaXFD8H3uxPUJ9090ETV0zSZIb3kUw26B1L5KGwVbQtbzfQJ6_hzCg/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDS TP KENCANA"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-049",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SD ISLAM SUKAMULYA"
+      "title": "CBT | SD ISLAM SUKAMULYA",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbx-sPaTejiX9iLYWbdmzf5D92pB2gyjARIFeISMjOP7Ez2HZ0nTIrtCDl4F_3E0EG9Ssg/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SD ISLAM SUKAMULYA"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-050",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDIT INSAN MULIA JAKARTA"
+      "title": "CBT | SDIT INSAN MULIA JAKARTA",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbz20MnGCMqp1_cnO6IP7Chz2gC_vsh3TS7W7vog5EgjxP9xuDLhmVf2yXjyzpd9wix7JQ/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDIT INSAN MULIA JAKARTA"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-051",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SDIT QATRUNNADA"
+      "title": "CBT | SDIT QATRUNNADA",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbw-2Xi9c5wwEIMqP319-xTWz9Bp-vX_svJbm6ng3Hr_rzpt9n0IGw-zXFqFOu4Fa-Y7/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SDIT QATRUNNADA"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-052",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SD KRISTEN PENABUR 3"
+      "title": "CBT | SD KRISTEN PENABUR 3",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbyMphGjCvgxjiOKyNP-Nw-2yU9mzN5y764MyxrTGNjxDsOzafw203zumAcN4AxYH1A7qw/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SD KRISTEN PENABUR 3"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-053",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SD KRISTEN SAINT JOHN"
+      "title": "CBT | SD KRISTEN SAINT JOHN",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbyAI3m_VxzF9G37LxfIm0CPZRMdrGXrEkFqiCvVJzVbVLpVHQjg6tN1W2elaEqa5pOS/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SD KRISTEN SAINT JOHN"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-054",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SD MUHAMMADIYAH 50"
+      "title": "CBT | SD MUHAMMADIYAH 50",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbw4N4OBNDXX8U8JOD8sbNVUiBCdWKXbeK2CHiQ8WUFtDiWKRmGoArs2C-Sa-23wkYQ6/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SD MUHAMMADIYAH 50"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-055",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SD SANDIKA"
+      "title": "CBT | SD SANDIKA",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbzushk82OxqXAftNGsv591dL4W0qrIWHSdtZFBFQ01tkvfRtKoL25-uLdqSEMeytjp1/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SD SANDIKA"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-056",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SD SANTO MIKAEL"
+      "title": "CBT | SD SANTO MIKAEL",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbyqHhytBO6GLnGiFCEqK1TBAZWmUjMZ7zUFQ090UBvFj-SuYxBf61IJix-AYxf1y2fxew/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SD SANTO MIKAEL"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-057",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SD STRADA VAN LITH I"
+      "title": "CBT | SD STRADA VAN LITH I",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbxR2o6p30CyTRiyXVLjfi8oJaIU0agv2dj2JhY2u6s0OaAietADaikcTZq34QjrRx1-/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SD STRADA VAN LITH I"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     },
     {
       "school": "SCH-058",
       "status": "PUBLIC_LOGIN_RENDERED",
       "http_status": 200,
-      "title": "CBT | SEKOLAH DASAR UNIVERSAL"
+      "title": "CBT | SEKOLAH DASAR UNIVERSAL",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbxnAUA7VkCDNawfNWctbDZ-X3aj2HrIYy4uFlYZ8KNtIzkltQDPCt7APpX12W_cnh0b/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SEKOLAH DASAR UNIVERSAL"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
+    },
+    {
+      "school": "SCH-059",
+      "status": "PUBLIC_LOGIN_RENDERED",
+      "http_status": 200,
+      "title": "CBT | SD GANDHI MEMORIAL INTERCONTINENTAL SCHOOL",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbx-OUJ7IHyfAuJE3KCLseC-4opyW_N-c7Wvi4-q1aNlwOT_4smQgZj0LzzuSKKc6yNW8g/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SD GANDHI MEMORIAL INTERCONTINENTAL SCHOOL"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
+    },
+    {
+      "school": "SCH-060",
+      "status": "PUBLIC_LOGIN_RENDERED",
+      "http_status": 200,
+      "title": "CBT | SD MUHAMMADIYAH 49",
+      "browser_url": "https://script.google.com/a/~/macros/s/AKfycbxB5JWe--nWIPfhV-k3Xs1kcgq7-rWFa78_dl5DnNnYInwxvmXVh84RYsx6Y9qW3v-C_g/exec",
+      "browser": {
+        "status": "PUBLIC_LOGIN_RENDERED",
+        "http_status": 200,
+        "title": "CBT | SD MUHAMMADIYAH 49"
+      },
+      "desktop_admin_form": {
+        "passed": true,
+        "http_status": 200
+      },
+      "mobile_student_form": {
+        "passed": true,
+        "http_status": 200
+      }
     }
-  ]
+  ],
+  "browser_checked_at": "2026-12-06T14:53:04.328Z",
+  "browser_checks": {
+    "desktop_admin_form": 60,
+    "mobile_student_form": 60
+  }
 }

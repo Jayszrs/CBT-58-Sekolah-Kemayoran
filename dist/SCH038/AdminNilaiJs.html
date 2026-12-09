@@ -1,7 +1,20 @@
 <script>
 let nilaiList = [];
 let currentKoreksiNisn = null;
+let currentKoreksiResultId = null;
 let currentFilterMapel = '';
+let currentFilterStatusNilai = '';
+
+function filterStatusNilaiChange(value) {
+  currentFilterStatusNilai = value;
+  renderTabelNilai();
+}
+
+function filteredNilai() {
+  return nilaiList.filter(row =>
+    (!currentFilterMapel || decodeDisplayText(row.mapel) === currentFilterMapel) &&
+    (!currentFilterStatusNilai || row.status === currentFilterStatusNilai));
+}
 
 function filterMapelChange(val) {
   currentFilterMapel = val;
@@ -22,21 +35,26 @@ function toggleInfoPenilaian() {
   }
 }
 
-function initAdminNilai() {
+function initAdminNilai({status = ''} = {}) {
   if (!AppStore.user || AppStore.user.role !== 'admin') {
     navigateTo('admin-login');
     return;
   }
+  nilaiList = [];
+  currentFilterStatusNilai = status;
+  document.getElementById('filter-status-nilai').value = status;
   loadNilai();
 }
 
 function loadNilai() {
   api.call('executeAdminAction', AppStore.user.data.token, 'getRekapNilai', {}).then(res => {
-    nilaiList = res || [];
+    if (AppStore.activeComponent !== 'admin-nilai') return;
+    if (!Array.isArray(res)) throw Error(res?.message || 'Gagal memuat rekap nilai');
+    nilaiList = res;
     
     const selMapel = document.getElementById('filter-mapel');
     if (selMapel) {
-      const uniqueMapel = [...new Set(nilaiList.map(item => item.mapel).filter(Boolean))].sort();
+      const uniqueMapel = [...new Set(nilaiList.map(item => decodeDisplayText(item.mapel)).filter(Boolean))].sort();
       selMapel.innerHTML = '<option value="">Semua Mata Pelajaran</option>';
       uniqueMapel.forEach(m => {
         const opt = document.createElement('option');
@@ -60,10 +78,7 @@ function renderTabelNilai() {
   const tbody = document.querySelector('#tbl-nilai tbody');
   tbody.innerHTML = '';
   
-  let filteredList = [...nilaiList];
-  if (currentFilterMapel) {
-    filteredList = filteredList.filter(n => decodeDisplayText(n.mapel) === currentFilterMapel);
-  }
+  const filteredList = filteredNilai();
   
   if (filteredList.length === 0) {
     tbody.innerHTML = getEmptyStateHtml(8, 'Tidak ada respon ujian sesuai filter.', 'fa-chart-bar');
@@ -82,10 +97,10 @@ function renderTabelNilai() {
     
     let btnHTML = '';
     if(statusLabel === 'Belum Dikoreksi') {
-      btnHTML = `<button class="btn btn-primary" style="padding:0.25rem 0.5rem; font-size:0.75rem;" onclick="bukaKoreksi('${n.nisn}')">Koreksi Esai</button>`;
+      btnHTML = '<button class="btn btn-primary btn-koreksi" style="padding:0.25rem 0.5rem; font-size:0.75rem;">Koreksi Esai</button>';
     } else {
       if (n.adaEsai) {
-        btnHTML = `<button class="btn btn-outline" style="padding:0.25rem 0.5rem; font-size:0.75rem;" onclick="bukaKoreksi('${n.nisn}')">Re-Koreksi</button>`;
+        btnHTML = '<button class="btn btn-outline btn-koreksi" style="padding:0.25rem 0.5rem; font-size:0.75rem;">Re-Koreksi</button>';
       } else {
         btnHTML = `<button class="btn btn-outline" style="padding:0.25rem 0.5rem; font-size:0.75rem; opacity:0.5; cursor:not-allowed;" title="Tidak ada soal Esai pada Ujian ini" disabled>Tidak Ada Esai</button>`;
       }
@@ -107,6 +122,7 @@ function renderTabelNilai() {
         ${btnHTML}
       </td>
     `;
+    tr.querySelector('.btn-koreksi')?.addEventListener('click', () => bukaKoreksi(n.nisn, n.resultId));
     tbody.appendChild(tr);
   });
 
@@ -128,41 +144,19 @@ function renderTabelNilai() {
   });
 }
 
-function exportExcel() {
-  let filteredList = [...nilaiList];
-  if (currentFilterMapel) filteredList = filteredList.filter(n => decodeDisplayText(n.mapel) === currentFilterMapel);
+async function exportExcel() {
+  const filteredList = filteredNilai();
   if (!filteredList.length) {
     showToast('Tidak ada data untuk diekspor.', 'error');
     return;
   }
-  if (typeof XLSX === 'undefined') {
-    showToast('Komponen Excel belum termuat. Muat ulang halaman lalu coba kembali.', 'error');
-    return;
-  }
-
-  const rows = filteredList.map(n => ({
-    'Waktu Selesai': n.timestamp || '-',
-    'NISN': String(n.nisn || ''),
-    'Nama Lengkap': n.nama || '',
-    'Kelas': n.kelas || '',
-    'Mata Pelajaran': n.mapel || '',
-    'Skor Objektif': Number(n.skorObjektif) || 0,
-    'Skor Esai': Number(n.skorEsai) || 0,
-    'Nilai Akhir': Number(n.nilaiAkhir) || 0,
-    'Status': n.status || '',
-    'Log Pelanggaran': n.logP || 'Aman'
-  }));
-  const worksheet = XLSX.utils.json_to_sheet(rows);
-  worksheet['!cols'] = [
-    { wch: 21 }, { wch: 16 }, { wch: 30 }, { wch: 14 }, { wch: 24 },
-    { wch: 15 }, { wch: 12 }, { wch: 13 }, { wch: 18 }, { wch: 32 }
-  ];
-  if (worksheet['!ref']) worksheet['!autofilter'] = { ref: worksheet['!ref'] };
-  const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Rekap Nilai');
-  const fileNameMapel = currentFilterMapel ? '_' + currentFilterMapel.replace(/[^a-zA-Z0-9_-]/g, '_') : '';
-  XLSX.writeFile(workbook, 'Rekap_Nilai_CBT' + fileNameMapel + '_' + new Date().toISOString().slice(0, 10) + '.xlsx');
-  showToast('File Excel (.xlsx) berhasil disiapkan.', 'success');
+  const rows = [['Waktu Selesai','NISN','Nama Lengkap','Kelas','Mata Pelajaran','Skor Objektif','Skor Esai','Nilai Akhir','Status','Log Pelanggaran'],
+    ...filteredList.map(n=>[n.timestamp || '-',String(n.nisn || ''),cbtExcelText(n.nama),cbtExcelText(n.kelas),cbtExcelText(n.mapel),
+      Number(n.skorObjektif)||0,Number(n.skorEsai)||0,Number(n.nilaiAkhir)||0,n.status || '',cbtExcelText(n.logP || 'Aman')])];
+  try {
+    await writeCbtWorkbook([{name:'Rekap Nilai',rows,widths:[25,18,40,16,26,15,13,14,22,36],textColumns:[2]}],cbtExcelFilename('Rekap_Nilai_CBT'));
+    showToast('File Excel (.xlsx) berhasil disiapkan.', 'success');
+  } catch(error) { showToast(error.message,'error'); }
 }
 
 function arsipkanData() {
@@ -274,10 +268,11 @@ function tutupModalArsip() {
   if (modal) modal.classList.add('hidden');
 }
 
-function bukaKoreksi(nisn) {
+function bukaKoreksi(nisn, resultId) {
   currentKoreksiNisn = nisn;
+  currentKoreksiResultId = resultId;
   const reversed = [...nilaiList].reverse();
-  const dataSiswa = reversed.find(x => String(x.nisn) === String(nisn));
+  const dataSiswa = reversed.find(x => resultId ? x.resultId === resultId : String(x.nisn) === String(nisn));
   if(!dataSiswa) return;
   
   document.getElementById('koreksi-nama').innerText = dataSiswa.nama;
@@ -288,14 +283,18 @@ function bukaKoreksi(nisn) {
   container.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin"></i> Memuat data jawaban...</div>';
   document.getElementById('modal-koreksi').classList.remove('hidden');
   
-  Promise.all([
+  const details = api.call('executeAdminAction', AppStore.user.data.token, 'getJawabanSiswa', { nisn, resultId });
+  const load = resultId ? details.then(result => [result?.soal, result, {}]) : Promise.all([
     api.call('executeAdminAction', AppStore.user.data.token, 'getAllSoal', { bypassCache: false }), 
-    api.call('executeAdminAction', AppStore.user.data.token, 'getJawabanSiswa', { nisn: nisn }),
+    details,
     api.call('executeAdminAction', AppStore.user.data.token, 'getConfig', {})
-  ]).then(results => {
+  ]);
+  load.then(results => {
+    if (currentKoreksiNisn !== nisn || currentKoreksiResultId !== resultId) return;
     let soalList = results[0];
     const fetchRespon = results[1] || {}; 
     const config = results[2] || {};
+    if (fetchRespon.success === false || !Array.isArray(soalList)) throw Error(fetchRespon.message || 'Soal ujian tidak tersedia.');
     
     if (config.mapel_ujian) {
       soalList = soalList.filter(s => s.mapel === config.mapel_ujian);
@@ -304,7 +303,7 @@ function bukaKoreksi(nisn) {
     const rawRespon = fetchRespon.jawaban || {};
     const detailSkor = fetchRespon.detailSkor || {};
     
-    if(Object.keys(rawRespon).length > 0) {
+    if(resultId || Object.keys(rawRespon).length > 0) {
         renderFormKoreksi(soalList, rawRespon, detailSkor, dataSiswa.skorEsai);
     } else {
         container.innerHTML = `Jawaban mentah tidak termuat. 
@@ -316,7 +315,7 @@ function bukaKoreksi(nisn) {
     }
     
   }).catch(err => {
-    container.innerHTML = `<div class="text-center" style="color:red;">Gagal memuat jawaban mentah: ${err}</div>`;
+    container.textContent = 'Gagal memuat jawaban: ' + (err?.message || 'Respons server tidak valid.');
   });
 }
 
@@ -455,6 +454,7 @@ function renderFormKoreksi(soalList, jawabanObj, detailSkorObj, currentSkorEsai)
 
 function closeKoreksiModal() {
   currentKoreksiNisn = null;
+  currentKoreksiResultId = null;
   document.getElementById('modal-koreksi').classList.add('hidden');
 }
 
@@ -482,7 +482,7 @@ function simpanKoreksi() {
   }
   
   const reversed = [...nilaiList].reverse();
-  const dataSiswa = reversed.find(x => String(x.nisn) === String(currentKoreksiNisn));
+  const dataSiswa = reversed.find(x => currentKoreksiResultId ? x.resultId === currentKoreksiResultId : String(x.nisn) === String(currentKoreksiNisn));
   if (dataSiswa) {
     const totalPoin = Number(dataSiswa.skorObjektif) + skorTotal;
     if (!confirm('Perhatian: Total poin yang diperoleh siswa menjadi: ' + totalPoin + ' (Objektif: ' + dataSiswa.skorObjektif + ' + Esai: ' + skorTotal + '). Nilai akhir (0-100) akan dihitung otomatis oleh sistem berdasarkan total bobot maksimal ujian. Lanjutkan?')) {
@@ -493,7 +493,7 @@ function simpanKoreksi() {
   const btn = document.getElementById('btn-save-koreksi');
   btn.disabled = true; btn.innerText = 'Menyimpan...';
   
-  api.call('executeAdminAction', AppStore.user.data.token, 'saveEssayScore', { nisn: currentKoreksiNisn, skor: skorTotal, detailSkor: detailSkor }).then(res => {
+  api.call('executeAdminAction', AppStore.user.data.token, 'saveEssayScore', { nisn: currentKoreksiNisn, resultId: currentKoreksiResultId, skor: skorTotal, detailSkor: detailSkor }).then(res => {
     if(res.success) {
       showToast('Koreksi berhasil disimpan', 'success');
       closeKoreksiModal();

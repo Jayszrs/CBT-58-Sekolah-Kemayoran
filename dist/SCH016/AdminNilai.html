@@ -15,6 +15,10 @@
         <select id="filter-mapel" class="form-control" style="width: auto; min-width: 150px; padding: 0.5rem; border-radius: 4px; border: 1px solid #D1D5DB;" onchange="filterMapelChange(this.value)">
           <option value="">Semua Mata Pelajaran</option>
         </select>
+        <select id="filter-status-nilai" class="form-control" aria-label="Filter status koreksi" onchange="filterStatusNilaiChange(this.value)">
+          <option value="">Semua Status</option>
+          <option value="Belum Dikoreksi">Belum Dikoreksi</option>
+        </select>
         <button class="btn btn-outline" onclick="cekStatusArsip()" style="color: #4B5563; border-color: #D1D5DB;" title="Lihat Status Data Arsip"><i class="fas fa-eye"></i> Tinjau Arsip</button>
         <button class="btn btn-outline" onclick="unarchiveData()" style="color: #6B7280; border-color: #6B7280;"><i class="fas fa-box-open"></i> Kembalikan Arsip</button>
         <button class="btn btn-primary" onclick="arsipkanData()" style="background-color: #F59E0B; border-color: #F59E0B;"><i class="fas fa-archive"></i> Arsipkan Data</button>
